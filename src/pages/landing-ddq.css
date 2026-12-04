@@ -1,0 +1,766 @@
+/*
+ * Página inicial (2026-12): desenho enviado pelo dono (DM Sans no texto, Space Grotesk nos títulos, laranja da
+ * marca), com tema claro e escuro pelos tokens abaixo. Fica fora do gerador do modo noite: o noite é feito aqui.
+ */
+.ld {
+  --bg: #fbfaf8;
+  --panel: #ffffff;
+  --panel2: #f3f1ee;
+  --how: #f4f1ec;
+  --text: #16171a;
+  --muted: #5d606a;
+  --faint: #7d808a;
+  --orange: #ff7138;
+  --orange-ink: #c94a12;
+  --on-orange: #171717;
+  --yellow: #ffc857;
+  --green: #3f8a1f;
+  --line: rgba(20, 20, 30, 0.1);
+  --soft: rgba(20, 20, 30, 0.04);
+  --soft2: rgba(20, 20, 30, 0.08);
+  --phone-border: #2a2c33;
+  --float-bg: #ffffff;
+  --shadow: 0 18px 50px rgba(20, 20, 30, 0.12);
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='dark'] .ld {
+  --bg: #101114;
+  --panel: #191b20;
+  --panel2: #202229;
+  --how: #15161a;
+  --text: #f7f7f8;
+  --muted: #a5a7b0;
+  --faint: #858791;
+  --orange-ink: #ff8a57;
+  --green: #b8f36b;
+  --line: rgba(255, 255, 255, 0.1);
+  --soft: rgba(255, 255, 255, 0.03);
+  --soft2: rgba(255, 255, 255, 0.08);
+  --phone-border: #33363e;
+  --float-bg: #202229;
+  --shadow: 0 16px 45px rgba(0, 0, 0, 0.4);
+}
+.ld a {
+  color: inherit;
+  text-decoration: none;
+}
+.ld h1,
+.ld h2,
+.ld h3,
+.ld p {
+  margin-top: 0;
+}
+.ld-wrap {
+  width: min(1160px, calc(100% - 40px));
+  margin: auto;
+}
+.ld :focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- topo ---------- */
+.ld-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 82px;
+  border-bottom: 1px solid var(--line);
+}
+.ld-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+.ld-brand b {
+  color: var(--orange-ink);
+  font-weight: 700;
+}
+.ld-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(255, 113, 56, 0.2);
+}
+.ld-navlinks {
+  display: flex;
+  gap: 30px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.ld-navlinks a:hover {
+  color: var(--text);
+}
+.ld-navfim {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ld-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    transform 0.2s,
+    filter 0.2s,
+    background-color 0.2s;
+}
+.ld .ld-btn.primary {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+.ld-btn.primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+.ld .ld-btn.secondary {
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--text);
+}
+.ld-btn.secondary:hover {
+  background: var(--soft2);
+}
+.ld .theme-toggle {
+  border-color: var(--line);
+}
+
+/* ---------- abertura ---------- */
+.ld-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 50px;
+  min-height: 590px;
+  padding: 84px 0 78px;
+}
+.ld-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.ld-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+}
+.ld h1 {
+  margin: 22px 0;
+  font:
+    700 clamp(42px, 5.4vw, 68px) / 1.04 'Space Grotesk Variable',
+    'Space Grotesk',
+    sans-serif;
+  letter-spacing: -3px;
+}
+.ld h1:focus {
+  outline: none;
+}
+.ld-accent {
+  color: var(--orange-ink);
+}
+:root[data-theme='dark'] .ld-accent {
+  color: var(--orange);
+}
+.ld-lead {
+  max-width: 520px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.75;
+}
+.ld-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.ld-micro {
+  margin: 18px 0 0;
+  color: var(--faint);
+  font-size: 13px;
+}
+
+/* celular ilustrativo */
+.ld-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 440px;
+}
+.ld-glow {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: rgba(255, 113, 56, 0.14);
+  filter: blur(50px);
+}
+.ld-phone {
+  position: relative;
+  width: 245px;
+  height: 465px;
+  padding: 18px 13px;
+  border: 7px solid var(--phone-border);
+  border-radius: 38px;
+  background: #f8f8f5;
+  color: #18191c;
+  box-shadow: 0 35px 90px rgba(0, 0, 0, 0.35);
+  transform: rotate(-5deg);
+}
+.ld-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 76px;
+  height: 17px;
+  border-radius: 0 0 12px 12px;
+  background: #25262a;
+  transform: translateX(-50%);
+}
+.ld-apphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 13px 3px 17px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ld-apphead b {
+  color: #e8571c;
+}
+.ld-apphead small {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #777;
+  font-size: 9px;
+  font-weight: 500;
+}
+.ld-search {
+  padding: 10px;
+  border-radius: 10px;
+  background: #ececea;
+  color: #777;
+  font-size: 9px;
+}
+.ld-promo {
+  min-height: 104px;
+  margin-top: 13px;
+  padding: 15px;
+  border-radius: 13px;
+  background: linear-gradient(120deg, #ff7138, #ffad55);
+  color: #21160f;
+}
+.ld-promo b {
+  display: block;
+  max-width: 140px;
+  font:
+    700 19px/1.1 'Space Grotesk Variable',
+    'Space Grotesk',
+    sans-serif;
+}
+.ld-promo span {
+  display: block;
+  margin-top: 8px;
+  font-size: 9px;
+}
+.ld-foodrow {
+  display: flex;
+  gap: 9px;
+  margin-top: 15px;
+}
+.ld-food {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 52px;
+  border-radius: 11px;
+  background: #eeeeec;
+  color: #3a3330;
+}
+.ld-foodlabel {
+  display: flex;
+  justify-content: space-around;
+  margin: 7px 2px;
+  font-size: 9px;
+  font-weight: 700;
+}
+.ld-mini {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 9px;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+.ld-mini-thumb {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border-radius: 8px;
+  background: #ffe4d6;
+  color: #c94a12;
+}
+.ld-mini b {
+  font-size: 9.5px;
+}
+.ld-mini small {
+  display: block;
+  margin-top: 4px;
+  color: #888;
+  font-size: 8px;
+}
+.ld-float {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--float-bg);
+  color: var(--orange-ink);
+  box-shadow: var(--shadow);
+}
+:root[data-theme='dark'] .ld-float {
+  color: var(--orange);
+}
+.ld-float strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+}
+.ld-float small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.ld-float.one {
+  top: 55px;
+  right: 0;
+}
+.ld-float.two {
+  bottom: 40px;
+  left: 0;
+}
+
+/* faixa */
+.ld-strip {
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.ld-stripin {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ld-strip b {
+  color: var(--text);
+}
+
+/* ---------- seções ---------- */
+.ld-section {
+  padding: 88px 0;
+}
+.ld-sectionhead {
+  max-width: 650px;
+  margin: 0 auto 42px;
+  text-align: center;
+}
+.ld h2 {
+  margin: 14px 0;
+  font:
+    700 clamp(30px, 4vw, 44px) / 1.12 'Space Grotesk Variable',
+    'Space Grotesk',
+    sans-serif;
+  letter-spacing: -1.5px;
+}
+.ld-sectionhead p:not(.ld-eyebrow),
+.ld-lojas p:not(.ld-eyebrow),
+.ld-downloadbox p:not(.ld-eyebrow) {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.ld-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 17px;
+}
+.ld-card {
+  min-height: 220px;
+  padding: 27px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+}
+.ld-cardicon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: rgba(255, 113, 56, 0.12);
+  color: var(--orange-ink);
+}
+:root[data-theme='dark'] .ld-cardicon {
+  color: var(--orange);
+}
+.ld-card h3,
+.ld-step h3 {
+  margin-bottom: 9px;
+  font:
+    700 20px 'Space Grotesk Variable',
+    'Space Grotesk',
+    sans-serif;
+}
+.ld-card p,
+.ld-step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.ld-vantagens,
+.ld-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ld-vantagens {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px 28px;
+  margin-top: 46px;
+}
+.ld-vantagens li,
+.ld-lista li {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.ld-vantagens b {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+}
+.ld-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(255, 113, 56, 0.12);
+  color: var(--orange-ink);
+}
+:root[data-theme='dark'] .ld-check {
+  color: var(--orange);
+}
+
+.ld-how {
+  background: var(--how);
+}
+.ld-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ld-stepnum {
+  margin-bottom: 15px;
+  color: var(--orange-ink);
+  font:
+    700 38px 'Space Grotesk Variable',
+    'Space Grotesk',
+    sans-serif;
+}
+:root[data-theme='dark'] .ld-stepnum {
+  color: var(--orange);
+}
+.ld-step h3 {
+  font-size: 18px;
+}
+
+/* para lojas */
+.ld-lojas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 48px;
+  padding: 48px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--panel);
+}
+.ld-lista {
+  display: grid;
+  gap: 14px;
+}
+.ld-lista li {
+  color: var(--text);
+}
+
+/* downloads */
+.ld-downloadbox {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 30px;
+  padding: 48px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: linear-gradient(120deg, #fff3ea, #f7f4ef);
+}
+:root[data-theme='dark'] .ld-downloadbox {
+  background: linear-gradient(120deg, #242126, #1c2020);
+}
+.ld-downloadbox h2 {
+  font-size: clamp(30px, 4vw, 42px);
+}
+.ld-downloadlinks {
+  display: grid;
+  gap: 12px;
+}
+.ld-downloadlink {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+}
+:root[data-theme='dark'] .ld-downloadlink {
+  background: rgba(255, 255, 255, 0.04);
+}
+.ld-downloadlink:hover {
+  transform: translateY(-2px);
+}
+.ld-downloadlink img {
+  flex: none;
+  border-radius: 11px;
+}
+.ld-dl-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #17130e;
+  color: #fcbe14;
+}
+.ld-downloadlink b {
+  display: block;
+  font-size: 14px;
+}
+.ld-downloadlink small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ld-arrow {
+  margin-left: auto;
+  color: var(--orange-ink);
+}
+:root[data-theme='dark'] .ld-arrow {
+  color: var(--orange);
+}
+.ld-downloadweb {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.ld-downloadweb a {
+  color: var(--text);
+  text-decoration: underline !important;
+}
+
+/* dúvidas */
+.ld-faqsec {
+  padding-top: 0;
+}
+.ld-faq {
+  display: grid;
+  max-width: 760px;
+  margin: 0 auto;
+  border-top: 1px solid var(--line);
+}
+.ld-faq details {
+  border-bottom: 1px solid var(--line);
+}
+.ld-faq summary {
+  padding: 18px 0;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ld-faq p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+/* rodapé */
+.ld-footer {
+  padding: 30px 0;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 12px;
+}
+.ld-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.ld-footer .ld-brand {
+  color: var(--text);
+  font-size: 15px;
+}
+.ld-footer .ld-logo {
+  width: 32px;
+  height: 32px;
+}
+.ld-footlinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.ld-foot a:hover {
+  color: var(--text);
+}
+
+/* ---------- telas menores ---------- */
+@media (max-width: 900px) {
+  .ld-navlinks {
+    display: none;
+  }
+  .ld-hero {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 60px 0 45px;
+  }
+  .ld-hero-copy {
+    text-align: center;
+  }
+  .ld-lead {
+    margin-inline: auto;
+  }
+  .ld-actions {
+    justify-content: center;
+  }
+  .ld-visual {
+    min-height: 480px;
+  }
+  .ld-float.one {
+    right: 2%;
+  }
+  .ld-float.two {
+    left: 1%;
+  }
+  .ld-cards,
+  .ld-steps,
+  .ld-vantagens {
+    grid-template-columns: 1fr;
+  }
+  .ld-steps {
+    gap: 18px;
+  }
+  .ld-lojas,
+  .ld-downloadbox {
+    grid-template-columns: 1fr;
+    padding: 30px;
+  }
+  .ld-lojas .ld-actions {
+    justify-content: flex-start;
+  }
+  .ld-stripin {
+    justify-content: center;
+    text-align: center;
+  }
+  .ld-section {
+    padding: 64px 0;
+  }
+}
+@media (max-width: 480px) {
+  .ld-wrap {
+    width: calc(100% - 32px);
+  }
+  .ld-nav {
+    height: 70px;
+  }
+  .ld-brand {
+    font-size: 15px;
+  }
+  .ld-nav .ld-brand span,
+  .ld .theme-toggle-label {
+    display: none;
+  }
+  .ld-navcta {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .ld-hero {
+    padding-top: 44px;
+  }
+  .ld h1 {
+    letter-spacing: -2px;
+  }
+  .ld-visual {
+    margin: -25px -20px;
+    transform: scale(0.88);
+  }
+  .ld-lojas,
+  .ld-downloadbox {
+    padding: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-btn,
+  .ld-downloadlink {
+    transition: none;
+  }
+  .ld-btn.primary:hover,
+  .ld-downloadlink:hover {
+    transform: none;
+  }
+}
