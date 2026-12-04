@@ -502,6 +502,24 @@ export type ContatoDoSite = {
   respondidoPor?: string;
 };
 
+/** Provas da entrega numa contestação do cliente (server/services/despachoRede.ts). */
+export type ProvasDaEntrega = {
+  pedido: string;
+  numero?: number;
+  cliente: string;
+  total: number;
+  entregador: string;
+  tipo: 'ausente' | 'recusou';
+  chegouEm?: string;
+  esperouDesde?: string;
+  fotoEm: string;
+  distanciaM?: number;
+  publicToken: string;
+  comProvas: boolean;
+  recomendacao: 'manter' | 'reembolso_ddq' | 'reembolso_debito';
+  decisao?: { decisao: 'manter' | 'reembolso_ddq' | 'reembolso_debito'; por: string; em: string };
+};
+
 export type ConversaDoSuporte = {
   id: string;
   pedido: string;
@@ -585,6 +603,8 @@ export type CashbackOverview = {
 
 /** Pedido como o cliente vê no acompanhamento, com o Pix copia e cola quando falta pagar. */
 export type PublicOrder = StorefrontOrder & {
+  /** Entregador da rede no endereço esperando o cliente descer (até `ate`). */
+  esperaNaPorta?: { desde: string; ate: string };
   /** Entregador em rota com a página aberta: última posição conhecida. */
   courierLocation?: { latitude: number; longitude: number; at: string };
   pix?: { code: string; receiver: string; key: string; amount: number };
@@ -950,6 +970,13 @@ export const api = {
     request<unknown>(`/api/rede-chat/suporte/${encodeURIComponent(id)}`, {
       method: 'POST',
       body: JSON.stringify({ texto })
+    }),
+  provasDaContestacao: (id: string) =>
+    request<{ provas: ProvasDaEntrega }>(`/api/rede-chat/suporte/${encodeURIComponent(id)}/provas`),
+  decidirContestacao: (id: string, decisao: ProvasDaEntrega['recomendacao']) =>
+    request<{ provas: ProvasDaEntrega }>(`/api/rede-chat/suporte/${encodeURIComponent(id)}/decidir`, {
+      method: 'POST',
+      body: JSON.stringify({ decisao })
     }),
   resolverConversa: (id: string) =>
     request<unknown>(`/api/rede-chat/suporte/${encodeURIComponent(id)}/resolver`, { method: 'POST' }),

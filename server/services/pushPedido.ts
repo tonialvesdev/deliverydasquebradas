@@ -1,3 +1,4 @@
+import { AVISO_DO_PREDIO } from '../../src/config/entregaNaPorta';
 import { randomUUID } from 'node:crypto';
 import webpush from 'web-push';
 import type { StorefrontOrder, StorefrontOrderStatus } from '../../src/types';
@@ -128,7 +129,7 @@ export function pushMessage(order: StorefrontOrder, storeName: string) {
           : 'Está pronto para retirada. Pode vir buscar!'
         : order.status === 'delivery'
           ? order.fulfillment === 'delivery'
-            ? `Saiu para entrega! ${order.courierName ? `Quem está levando: ${order.courierName.split(' ')[0]}.` : ''}`.trim()
+            ? `Saiu para entrega! ${order.courierName ? `Quem está levando: ${order.courierName.split(' ')[0]}. ` : ''}${AVISO_DO_PREDIO}`
             : 'Está pronto para retirada. Pode vir buscar!'
           : order.status === 'finished'
             ? order.fulfillment === 'delivery'

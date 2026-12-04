@@ -3384,6 +3384,9 @@
 :root[data-theme="dark"] .sf-rede-conversa{border:1px solid #49443c}
 :root[data-theme="dark"] .sf-rede-conversa-topo{background:#17130e;color:#ffffff}
 :root[data-theme="dark"] .sf-rede-conversa-topo button{border:1px solid #5a4d40;background:transparent;color:#ffffff}
+:root[data-theme="dark"] .storefront-aviso-predio{background:#61501c;color:#d0c7ae}
+:root[data-theme="dark"] .storefront-portaria{background:#e5392d;color:#ffffff;box-shadow:0 6px 16px rgba(255,255,255,0.028)}
+:root[data-theme="dark"] .storefront-aviso-predio.is-forte{background:#200d0c;color:#f1706a}
 :root[data-theme="dark"] .courier-page{background:#191919;color:#d9d9d9}
 :root[data-theme="dark"] .courier-header small{color:#fcbe14}
 :root[data-theme="dark"] .courier-header p{color:#bbbbbb}

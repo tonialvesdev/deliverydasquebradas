@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api, type ConversaDoSuporte } from '../../services/api/client';
 import { ConversaRede, useConversa } from '../chat/ConversaRede';
+import { ProvasDaContestacao } from './ProvasDaContestacao';
 import './central-conversas.css';
+import './central-contatos.css';
 
 /**
  * Central · Conversas da rede: entregadores pedindo ajuda durante a entrega e clientes contestando um "cliente
@@ -114,6 +116,7 @@ export function ConversasDaRedePanel({ aoContar }: { aoContar?: (aguardando: num
                 )}
               </div>
             </header>
+            {atual.canal === 'contestacao' && <ProvasDaContestacao conversaId={atual.id} />}
             <ConversaRede
               key={atual.id}
               conversa={dados}

@@ -69,7 +69,9 @@ export type Chamada = {
   /** Cliente não atende: quando o entregador começou a esperar e a foto que tirou no fim. */
   ausente?: { iniciadoEm: string; fotoArquivo?: string; fotoEm?: string; distanciaM?: number };
   /** Como a entrega terminou (o entregador recebe nos dois casos). */
-  resultado?: 'entregue' | 'cliente_ausente';
+  resultado?: 'entregue' | 'cliente_ausente' | 'cliente_recusou';
+  /** Contestação do cliente decidida pelo atendimento (manter, reembolso pelo DDQ ou reembolso com débito). */
+  contestacao?: { decisao: DecisaoDaContestacao; por: string; em: string };
   /** Entrega tirada do entregador (loja cancelou ou trocou): ele vê o motivo uma vez no app. */
   avisoPendente?: boolean;
   criadaEm: string;
@@ -705,14 +707,20 @@ export async function encerrarClienteAusente(
   entregadorId: string,
   foto: Buffer,
   ponto: Ponto | undefined,
-  agora = Date.now()
+  agora = Date.now(),
+  /** "recusou": o cliente atendeu e não quis o pedido (sem a espera de 10 minutos). */
+  tipo: 'ausente' | 'recusou' = 'ausente'
 ): Promise<{ chamada: Chamada } | { erro: string; status: number }> {
   const chamada = await entregaAtiva(entregadorId);
-  if (!chamada?.ausente || chamada.etapa !== 'no_cliente')
-    return { erro: 'Toque em "Cliente não atende" e aguarde no endereço.', status: 409 };
-  const falta = Date.parse(chamada.ausente.iniciadoEm) + ESPERA_CLIENTE_AUSENTE_MS - agora;
-  if (falta > 0)
-    return { erro: `Aguarde mais ${Math.ceil(falta / 60_000)} min no endereço antes da foto.`, status: 409 };
+  if (tipo === 'recusou') {
+    if (!chamada || chamada.etapa !== 'no_cliente') return { erro: 'Marque "Cheguei no cliente" antes.', status: 409 };
+  } else {
+    if (!chamada?.ausente || chamada.etapa !== 'no_cliente')
+      return { erro: 'Toque em "Cliente não atende" e aguarde no endereço.', status: 409 };
+    const falta = Date.parse(chamada.ausente.iniciadoEm) + ESPERA_CLIENTE_AUSENTE_MS - agora;
+    if (falta > 0)
+      return { erro: `Aguarde mais ${Math.ceil(falta / 60_000)} min no endereço antes da foto.`, status: 409 };
+  }
   let distanciaM: number | undefined;
   if (chamada.cliente) {
     if (!ponto) return { erro: 'Ligue a localização para a foto valer.', status: 400 };
@@ -727,12 +735,16 @@ export async function encerrarClienteAusente(
   const fotoArquivo = await guardarDocumento(entregadorId, foto);
   const quando = new Date(agora).toISOString();
   const chegouEm = chamada.etapas.find((etapa) => etapa.etapa === 'no_cliente')?.em;
+  const esperouDesde = chamada.ausente?.iniciadoEm ?? quando;
   const mudou = await changeOrderStatus(business, chamada.id, 'cancelled', (pedido) => {
     if (pedido.courierId !== entregadorId || pedido.status === 'cancelled' || pedido.status === 'finished') return null;
     return {
       cancelReason: 'other',
-      cancelMessage: 'Cliente ausente: o entregador esteve no endereço, esperou 10 minutos e registrou uma foto.',
-      clienteAusente: { chegouEm, esperouDesde: chamada.ausente!.iniciadoEm, fotoEm: quando }
+      cancelMessage:
+        tipo === 'recusou'
+          ? 'Cliente recusou o pedido na entrega: o entregador esteve no endereço e registrou uma foto.'
+          : 'Cliente ausente: o entregador esteve no endereço, esperou 10 minutos e registrou uma foto.',
+      clienteAusente: { chegouEm, esperouDesde, fotoEm: quando, ...(tipo === 'recusou' ? { tipo } : {}) }
     };
   });
   if (!mudou) return { erro: 'Este pedido mudou na loja. Atualize a tela.', status: 409 };
@@ -742,8 +754,8 @@ export async function encerrarClienteAusente(
     const copia = [...itens];
     copia[indice] = {
       ...itens[indice],
-      ausente: { ...itens[indice].ausente!, fotoArquivo, fotoEm: quando, distanciaM },
-      resultado: 'cliente_ausente',
+      ausente: { iniciadoEm: esperouDesde, ...itens[indice].ausente, fotoArquivo, fotoEm: quando, distanciaM },
+      resultado: tipo === 'recusou' ? 'cliente_recusou' : 'cliente_ausente',
       // Conta como entrega feita: o entregador recebe a viagem.
       situacao: 'entregue',
       etapa: 'entregue',
@@ -757,6 +769,93 @@ export async function encerrarClienteAusente(
   await forgetLocation(entregadorId);
   publishLiveEvent(chamada.businessId, 'orders');
   return { chamada: atualizada };
+}
+
+/* ---------- contestação do cliente (atendimento) ---------- */
+
+export type DecisaoDaContestacao = 'manter' | 'reembolso_ddq' | 'reembolso_debito';
+/** Débito do entregador (pedido extraviado ou erro dele): abatido dos repasses na Fase 4. */
+export type DebitoRede = {
+  id: string;
+  entregadorId: string;
+  pedidoId: string;
+  centavos: number;
+  motivo: string;
+  situacao: 'aberto' | 'quitado';
+  criadoEm: string;
+};
+export const COLECAO_DEBITOS = 'rede-debitos';
+
+/**
+ * Provas da entrega para o atendimento decidir uma contestação: quando chegou, quanto esperou, a foto e a distância
+ * do endereço. Com foto tirada perto do endereço, a recomendação é manter (o cliente não recebe de volta).
+ */
+export async function provasDaEntrega(pedidoId: string) {
+  const [chamada, pedido] = await Promise.all([
+    chamadaDoPedido(pedidoId),
+    findOne<StorefrontOrder>('storefront-orders', pedidoId)
+  ]);
+  if (!chamada || !pedido?.clienteAusente) return null;
+  const entregador = chamada.entregadorId
+    ? (await todosEntregadores()).find((item) => item.id === chamada.entregadorId)
+    : undefined;
+  const distanciaM = chamada.ausente?.distanciaM;
+  const comProvas =
+    Boolean(chamada.ausente?.fotoArquivo) && distanciaM !== undefined && distanciaM <= DISTANCIA_MAXIMA_AUSENTE_M;
+  return {
+    pedido: pedidoId,
+    numero: pedido.ticketNumber ?? pedido.orderNumber,
+    cliente: pedido.customerName,
+    total: pedido.total,
+    entregador: entregador?.nome ?? 'Entregador',
+    tipo: pedido.clienteAusente.tipo === 'recusou' ? ('recusou' as const) : ('ausente' as const),
+    chegouEm: pedido.clienteAusente.chegouEm,
+    esperouDesde: pedido.clienteAusente.tipo === 'recusou' ? undefined : pedido.clienteAusente.esperouDesde,
+    fotoEm: pedido.clienteAusente.fotoEm,
+    distanciaM,
+    publicToken: pedido.publicToken,
+    comProvas,
+    recomendacao: (comProvas ? 'manter' : 'reembolso_ddq') as DecisaoDaContestacao,
+    decisao: chamada.contestacao
+  };
+}
+
+export async function decidirContestacao(
+  pedidoId: string,
+  decisao: DecisaoDaContestacao,
+  por: string,
+  agora = Date.now()
+): Promise<
+  { provas: Awaited<ReturnType<typeof provasDaEntrega>> } | { erro: string; status: number }
+> {
+  const provas = await provasDaEntrega(pedidoId);
+  if (!provas) return { erro: 'Contestação não encontrada.', status: 404 };
+  if (provas.decisao) return { erro: 'Esta contestação já foi decidida.', status: 409 };
+  const quando = new Date(agora).toISOString();
+  const chamada = await mutateCollection<Chamada, Chamada>(COLECAO_CHAMADAS, (itens) => {
+    const indice = itens.findIndex((item) => item.id === pedidoId);
+    if (indice < 0) return null;
+    const copia = [...itens];
+    copia[indice] = { ...itens[indice], contestacao: { decisao, por, em: quando }, atualizadaEm: quando };
+    return { items: copia, result: copia[indice] };
+  });
+  if (!chamada) return { erro: 'Entrega não encontrada.', status: 404 };
+  if (decisao === 'reembolso_debito' && chamada.entregadorId) {
+    const debito: DebitoRede = {
+      id: `${pedidoId}:contestacao`,
+      entregadorId: chamada.entregadorId,
+      pedidoId,
+      centavos: Math.round(provas.total * 100),
+      motivo: `Contestação do pedido #${provas.numero}: reembolso ao cliente por erro na entrega.`,
+      situacao: 'aberto',
+      criadoEm: quando
+    };
+    await mutateCollection<DebitoRede, true>(COLECAO_DEBITOS, (lista) => ({
+      items: [...lista.filter((item) => item.id !== debito.id), debito],
+      result: true
+    }));
+  }
+  return { provas: await provasDaEntrega(pedidoId) };
 }
 
 /** Foto do cliente ausente (para o cliente no acompanhamento, a loja e a Central). */

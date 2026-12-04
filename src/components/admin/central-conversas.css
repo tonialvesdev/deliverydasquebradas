@@ -158,3 +158,94 @@
   --surface-soft: #26201a;
   --cvr-minha-tela: #fcbe14;
 }
+
+/* Provas da entrega e decisão da contestação (padrão do gestor). */
+.cnv-provas {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.cnv-provas header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cnv-provas header strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+.cnv-provas dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+.cnv-provas dt {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.cnv-provas dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+.cnv-provas-aviso {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff1c7;
+  color: #5c4a1c;
+  font-size: 13px;
+}
+.cnv-provas-decisoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+.cnv-provas-decisoes button {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cnv-provas-decisoes button.is-recomendada {
+  border-color: #17130e;
+  box-shadow: inset 0 0 0 1px #17130e;
+}
+.cnv-provas-decisoes b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.cnv-provas-decisoes em {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fcbe14;
+  color: #17130e;
+  font-size: 11px;
+  font-style: normal;
+}
+.cnv-provas-decisoes small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.cnv-provas-decidida {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #def3e6;
+  color: #1a7a42;
+  font-size: 13.5px;
+}

@@ -668,14 +668,16 @@ function ClienteAusente({
       setIndo(false);
     }
   };
-  const enviarFoto = async (arquivo: File | undefined) => {
+  const enviarFoto = async (arquivo: File | undefined, recusou = false) => {
     if (!arquivo) return;
     setErro('');
     setIndo(true);
     try {
       const [imagem, local] = await Promise.all([fotoParaEnvio(arquivo), posicaoAgora()]);
-      const resposta = await api.fotoDoClienteAusente(imagem, local?.latitude, local?.longitude);
-      await aoConcluir(resposta.repasseCentavos, 'Cliente ausente registrado');
+      const resposta = recusou
+        ? await api.fotoDoClienteRecusou(imagem, local?.latitude, local?.longitude)
+        : await api.fotoDoClienteAusente(imagem, local?.latitude, local?.longitude);
+      await aoConcluir(resposta.repasseCentavos, recusou ? 'Recusa registrada' : 'Cliente ausente registrado');
     } catch (falha) {
       setErro(mensagem(falha));
     } finally {
@@ -688,6 +690,17 @@ function ClienteAusente({
         <button type="button" className="ent-botao is-secundario" onClick={() => void comecar()} disabled={indo}>
           Cliente não atende
         </button>
+        {/* Recusou na porta: sem espera, a foto do local (com a posição) já encerra; a viagem é paga. */}
+        <label className={`ent-botao is-secundario trb-foto ${indo ? 'is-travado' : ''}`}>
+          {indo ? 'Enviando a foto…' : 'Cliente recusou o pedido'}
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            disabled={indo}
+            onChange={(evento) => void enviarFoto(evento.target.files?.[0], true)}
+          />
+        </label>
         {erro && <p className="ent-erro">{erro}</p>}
       </div>
     );

@@ -700,7 +700,13 @@ export interface StorefrontOrder {
    * Entrega da rede com o cliente ausente: o entregador esteve no endereço, esperou 10 minutos e tirou a foto. O
    * pedido volta para a loja; o cliente vê a foto no acompanhamento e pode contestar com um atendente.
    */
-  clienteAusente?: { chegouEm?: string; esperouDesde: string; fotoEm: string };
+  clienteAusente?: {
+    chegouEm?: string;
+    esperouDesde: string;
+    fotoEm: string;
+    /** "recusou": o cliente atendeu e não quis o pedido (sem a espera de 10 minutos). */
+    tipo?: 'recusou';
+  };
   /** Entrega pela rede paga pelo app: código de 4 dígitos que o cliente vê no acompanhamento e diz ao entregador. */
   deliveryCode?: string;
   /** Avaliação deixada pelo cliente na página de acompanhamento. */

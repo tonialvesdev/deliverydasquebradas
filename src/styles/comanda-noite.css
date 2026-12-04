@@ -266,3 +266,15 @@
   background: rgba(229, 57, 45, 0.2);
   color: #ffaa9f;
 }
+:root[data-theme='dark'] .cnv-provas-aviso {
+  background: rgba(252, 190, 20, 0.16);
+  color: #fcd34d;
+}
+:root[data-theme='dark'] .cnv-provas-decidida {
+  background: rgba(61, 220, 132, 0.14);
+  color: #7fe0a8;
+}
+:root[data-theme='dark'] .cnv-provas-decisoes button.is-recomendada {
+  border-color: #fcbe14;
+  box-shadow: inset 0 0 0 1px #fcbe14;
+}

@@ -2326,3 +2326,29 @@
   flex: 1;
   min-height: 0;
 }
+
+/* Aviso do prédio (checkout e acompanhamento) e o entregador esperando na porta. */
+.storefront-aviso-predio {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff1c7;
+  color: #5c4a1c;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.storefront-portaria {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #e5392d;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1.45;
+  box-shadow: 0 6px 16px rgba(229, 57, 45, 0.28);
+}
+.storefront-aviso-predio.is-forte {
+  background: #fde9e7;
+  color: #a3160f;
+}

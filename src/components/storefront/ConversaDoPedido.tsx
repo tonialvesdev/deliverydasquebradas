@@ -12,7 +12,7 @@ type Resposta = {
   entregador?: ConversaCarregada;
   contestacao?: ConversaCarregada;
 };
-type Ausencia = { chegouEm?: string; esperouDesde: string; fotoEm: string };
+type Ausencia = { chegouEm?: string; esperouDesde: string; fotoEm: string; tipo?: 'recusou' };
 
 const hora = (iso?: string) =>
   iso
@@ -51,14 +51,18 @@ export function ConversaDoPedido({ token, ausencia }: { token: string; ausencia?
       {ausencia && (
         <div className="sf-rede-ausente">
           <strong>O entregador esteve no seu endereço</strong>
-          <p>Ele esperou 10 minutos e não conseguiu falar com você. O pedido voltou para a loja.</p>
+          <p>
+            {ausencia.tipo === 'recusou'
+              ? 'O pedido foi recusado na entrega e voltou para a loja.'
+              : 'Ele esperou 10 minutos e não conseguiu falar com você. O pedido voltou para a loja.'}
+          </p>
           <img
             src={`/api/rede/ausencia/${encodeURIComponent(token)}/foto`}
             alt="Foto do local tirada pelo entregador"
           />
           <ul>
             {ausencia.chegouEm && <li>Chegou às {hora(ausencia.chegouEm)}</li>}
-            <li>Esperou a partir das {hora(ausencia.esperouDesde)}</li>
+            {ausencia.tipo !== 'recusou' && <li>Esperou a partir das {hora(ausencia.esperouDesde)}</li>}
             <li>Foto às {hora(ausencia.fotoEm)}</li>
           </ul>
           <small>

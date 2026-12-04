@@ -652,6 +652,25 @@ trabalho.post(
   })
 );
 
+/** Cliente recusou o pedido na porta: a foto do local (com a posição) encerra a entrega; o entregador recebe a viagem. */
+trabalho.post(
+  '/entrega/recusou/foto',
+  wrap(async (req: ComEntregador, res) => {
+    const foto = imagemDoEnvio(req.body?.imagem);
+    if ('erro' in foto) return res.status(400).json({ message: foto.erro });
+    const ponto = { latitude: Number(req.body?.latitude), longitude: Number(req.body?.longitude) };
+    const resultado = await encerrarClienteAusente(
+      req.entregadorId!,
+      foto,
+      validPoint(ponto) ? ponto : undefined,
+      Date.now(),
+      'recusou'
+    );
+    if ('erro' in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json({ repasseCentavos: resultado.chamada.repasseCentavos });
+  })
+);
+
 /** O app Android manda o endereço de notificação do celular (Firebase) para a oferta chegar com o app fechado. */
 trabalho.post(
   '/push',

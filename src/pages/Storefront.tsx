@@ -1,4 +1,5 @@
 import { WHATSAPP } from '../config/recursos';
+import { AVISO_DO_PREDIO } from '../config/entregaNaPorta';
 import { Icon } from '../components/Icon';
 import { instagramUrl } from '../utils/instagram';
 import {
@@ -278,6 +279,30 @@ export function Storefront() {
   const [fulfillment, setFulfillment] = useState<'delivery' | 'pickup'>('delivery');
   const [address, setAddress] = useState<AddressDraft>(emptyAddress);
   const [payment, setPayment] = useState<'pix' | 'cash' | 'card'>('pix');
+  // Recusas ou ausências recentes deste telefone: aviso, ou entrega só com Pix antes (o servidor também confere).
+  const [regraDaPorta, setRegraDaPorta] = useState<{ soPix: boolean; mensagem?: string } | null>(null);
+  const digitosDoTelefone = customerPhone.replace(/\D/g, '');
+  useEffect(() => {
+    if (digitosDoTelefone.length < 10) {
+      setRegraDaPorta(null);
+      return;
+    }
+    let ativo = true;
+    const id = window.setTimeout(() => {
+      fetch('/api/storefront/public/regra-da-porta', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telefone: digitosDoTelefone })
+      })
+        .then((resposta) => (resposta.ok ? resposta.json() : null))
+        .then((dados: { soPix: boolean; mensagem?: string } | null) => ativo && setRegraDaPorta(dados))
+        .catch(() => undefined);
+    }, 600);
+    return () => {
+      ativo = false;
+      window.clearTimeout(id);
+    };
+  }, [digitosDoTelefone]);
   // A loja pode não aceitar Pix (ou outra forma): começa pela primeira que ela aceita.
   useEffect(() => {
     if (store && !accepts(store.settings, payment))
@@ -1327,6 +1352,7 @@ export function Storefront() {
                   local.
                 </p>
               )}
+              {fulfillment === 'delivery' && <p className="storefront-aviso-predio">{AVISO_DO_PREDIO}</p>}
               {fulfillment === 'delivery' && (
                 <div className="storefront-address">
                   <label className="storefront-cep">
@@ -1483,6 +1509,11 @@ export function Storefront() {
           )}
           <section className="storefront-checkout-card">
             <h3>Pagamento</h3>
+            {fulfillment === 'delivery' && !tableMode && regraDaPorta?.mensagem && (
+              <p className={`storefront-aviso-predio${regraDaPorta.soPix ? ' is-forte' : ''}`} role="status">
+                {regraDaPorta.mensagem}
+              </p>
+            )}
             <div className="storefront-payment">
               {(
                 [
@@ -1980,6 +2011,21 @@ export function StorefrontOrderTracking() {
             </li>
           ))}
         </ol>
+        {order.esperaNaPorta && order.status === 'delivery' && (
+          // Entregador da rede no endereço e o cliente não atendeu: começou a espera de 10 minutos.
+          <p className="storefront-portaria" role="alert">
+            <b>O entregador está no seu endereço.</b> Você tem até{' '}
+            {new Date(order.esperaNaPorta.ate).toLocaleTimeString('pt-BR', {
+              hour: '2-digit',
+              minute: '2-digit',
+              timeZone: 'America/Sao_Paulo'
+            })}{' '}
+            para descer e receber o pedido.
+          </p>
+        )}
+        {order.fulfillment === 'delivery' && ['preparing', 'ready', 'delivery'].includes(order.status) && (
+          <p className="storefront-aviso-predio">{AVISO_DO_PREDIO}</p>
+        )}
         {order.deliveryCode && ['preparing', 'ready', 'delivery'].includes(order.status) && (
           // Entrega pela rede, paga pelo app: o cliente diz este código ao entregador na porta.
           <p className="storefront-codigo-entrega">

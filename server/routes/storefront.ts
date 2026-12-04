@@ -1,3 +1,4 @@
+import { MENSAGEM_DE_AVISO, MENSAGEM_SO_PIX, ocorrenciasNaPorta, regraDaPorta } from '../../src/utils/reincidencia';
 import { resumoDoInicio } from '../../src/utils/inicioDoDia';
 import { MIN_SAMPLES, suggestPrepTimes } from '../../src/utils/linhaDoTempo';
 import { subscribeOrder, unsubscribeOrder, validSubscription, vapidKeys } from '../services/pushPedido';
@@ -1051,6 +1052,18 @@ export async function createStorefrontOrder(
         })
       : null;
     if (problem) return { items: orders, result: { error: `${problem} Remova o cupom para continuar.` } };
+    // Reincidência na porta (recusou ou não atendeu o entregador): da 3ª vez em 60 dias, a entrega só sai paga antes.
+    if (fulfillment === 'delivery' && regraDaPorta(ocorrenciasNaPorta(orders, customerPhone, now.getTime())).soPix) {
+      if (!pixOnlineAtivo())
+        return {
+          items: orders,
+          result: {
+            error:
+              'Este telefone teve entregas recusadas ou sem resposta: a entrega só sai com o pagamento antecipado, que esta loja ainda não aceita. Escolha retirar na loja.'
+          }
+        };
+      if (payment !== 'pix') return { items: orders, result: { error: MENSAGEM_SO_PIX } };
+    }
     const discount = coupon ? couponDiscount(coupon, subtotal, quote.fee) : 0;
     // Saldo de cashback conferido dentro da transação: o mesmo crédito não paga dois pedidos.
     // Pelo cardápio, só quem confirmou o número com o código usa o saldo dele. Pelo WhatsApp, o número é o da conversa.
@@ -1493,6 +1506,7 @@ router.get(
       storeWhatsapp: storeWhatsapp || undefined,
       // Entregador em rota com a página aberta: o cliente vê onde ele está.
       courierLocation: await courierLocationFor(order),
+      esperaNaPorta: await esperaNaPortaDe(order),
       pixAutomatic: pixAutomatic ? { provider: pixAutomatic } : undefined
     });
   })
@@ -1517,6 +1531,41 @@ router.post(
         code: outcome.code
       });
     res.json(publicPixCharge(outcome.charge));
+  })
+);
+
+/**
+ * Entregador da rede no endereço esperando o cliente (o "Cliente não atende" começou e ainda não tirou a foto): o
+ * acompanhamento mostra até quando o cliente pode descer. Import na hora: o despacho também usa este arquivo.
+ */
+async function esperaNaPortaDe(order: StorefrontOrder) {
+  if (order.deliveryMode !== 'network' || order.status !== 'delivery') return undefined;
+  const { chamadaDoPedido } = await import('../services/despachoRede');
+  const chamada = await chamadaDoPedido(order.id);
+  if (!chamada?.ausente || chamada.ausente.fotoEm) return undefined;
+  const { ESPERA_CLIENTE_AUSENTE_MS } = await import('../../src/utils/despachoRede');
+  return {
+    desde: chamada.ausente.iniciadoEm,
+    ate: new Date(Date.parse(chamada.ausente.iniciadoEm) + ESPERA_CLIENTE_AUSENTE_MS).toISOString()
+  };
+}
+
+/**
+ * Checkout: o telefone tem recusas ou ausências recentes? Devolve só o aviso e se a entrega precisa de Pix antes
+ * (sem contar quantas foram nem em que loja).
+ */
+router.post(
+  '/public/regra-da-porta',
+  wrap(async (req, res) => {
+    if (!limitPublicRequest(`porta:${req.ip}`))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um minuto.' });
+    const telefone = typeof req.body?.telefone === 'string' ? req.body.telefone.slice(0, 30) : '';
+    const regra = regraDaPorta(ocorrenciasNaPorta(await readCollection<StorefrontOrder>('storefront-orders'), telefone));
+    res.json({
+      ...regra,
+      pixAntecipado: pixOnlineAtivo(),
+      mensagem: regra.soPix ? MENSAGEM_SO_PIX : regra.aviso ? MENSAGEM_DE_AVISO : undefined
+    });
   })
 );
 

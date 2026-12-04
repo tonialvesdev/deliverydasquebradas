@@ -406,4 +406,39 @@ describe('entregas da rede', () => {
     expect(novo.corpo).toMatchObject({ situacao: 'valendo', checkin: { dias: 30 } });
   });
 
+
+  it('cliente recusou: foto sem espera, provas para o suporte, decisão e débito do entregador', async () => {
+    const { loja, como, repositorio, base, sessaoAna } = await iniciar();
+    const ana = como(A);
+    await ana('POST', '/online', { online: true });
+    await ana('POST', '/posicao', { latitude: LOJA[0], longitude: LOJA[1] });
+    await loja('POST', '/pedidos/p2/chamar');
+    await ana('POST', '/ofertas/p2/aceitar');
+    for (let i = 0; i < 3; i++) await ana('POST', '/entrega/avancar');
+    const servico = await import('../services/despachoRede');
+    const perto = { latitude: LOJA[0] + 0.01, longitude: LOJA[1] };
+    const fim = await servico.encerrarClienteAusente(A, Buffer.alloc(3000, 7), perto, Date.now(), 'recusou');
+    expect(fim).toMatchObject({ chamada: { resultado: 'cliente_recusou', situacao: 'entregue' } });
+    const pedido = await repositorio.findOne<StorefrontOrder>('storefront-orders', 'p2');
+    expect(pedido).toMatchObject({ status: 'cancelled', clienteAusente: { tipo: 'recusou' } });
+
+    const suporte = async (metodo: string, caminho: string, corpo?: unknown) => {
+      const resposta = await fetch(`${base}/api/rede-chat/suporte${caminho}`, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json', 'x-session-token': sessaoAna },
+        body: corpo === undefined ? undefined : JSON.stringify(corpo)
+      });
+      return { status: resposta.status, corpo: await resposta.json().catch(() => null) };
+    };
+    const provas = await suporte('GET', '/p2:contestacao/provas');
+    expect(provas.corpo.provas).toMatchObject({ tipo: 'recusou', comProvas: true, recomendacao: 'manter' });
+    expect((await suporte('POST', '/p2:contestacao/decidir', { decisao: 'qualquer' })).status).toBe(400);
+    const decidida = await suporte('POST', '/p2:contestacao/decidir', { decisao: 'reembolso_debito' });
+    expect(decidida.corpo.provas.decisao).toMatchObject({ decisao: 'reembolso_debito', por: 'Ana' });
+    expect((await suporte('POST', '/p2:contestacao/decidir', { decisao: 'manter' })).status).toBe(409);
+    expect(await repositorio.readCollection('rede-debitos')).toEqual([
+      expect.objectContaining({ entregadorId: A, pedidoId: 'p2', centavos: 4800, situacao: 'aberto' })
+    ]);
+  });
+
 });

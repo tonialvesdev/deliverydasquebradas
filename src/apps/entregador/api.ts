@@ -183,6 +183,8 @@ export const api = {
     chamar<{ entrega?: EntregaNaTela }>('POST', '/trabalho/entrega/avancar', { codigo, checkin }),
   corridas: () => chamar<{ corridas: Corrida[] }>('GET', '/trabalho/corridas'),
   clienteNaoAtende: () => chamar<{ entrega: EntregaNaTela }>('POST', '/trabalho/entrega/ausente'),
+  fotoDoClienteRecusou: (imagem: string, latitude?: number, longitude?: number) =>
+    chamar<{ repasseCentavos: number }>('POST', '/trabalho/entrega/recusou/foto', { imagem, latitude, longitude }),
   fotoDoClienteAusente: (imagem: string, latitude?: number, longitude?: number) =>
     chamar<{ repasseCentavos: number }>('POST', '/trabalho/entrega/ausente/foto', { imagem, latitude, longitude }),
   // Conversas ficam em /api/rede-chat (o prefixo "/api/rede" + "-chat").

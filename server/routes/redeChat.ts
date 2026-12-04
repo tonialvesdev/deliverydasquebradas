@@ -13,7 +13,12 @@ import {
   type Papel
 } from '../services/chatRede';
 import { currentBusiness } from '../services/currentBusiness';
-import { chamadaDoPedido } from '../services/despachoRede';
+import {
+  chamadaDoPedido,
+  decidirContestacao,
+  provasDaEntrega,
+  type DecisaoDaContestacao
+} from '../services/despachoRede';
 import { requireStaffArea } from '../services/equipeInterna';
 import { entregadorDaSessao, entregadorPorId } from '../services/redeEntregadores';
 import { requirePermission } from '../services/team';
@@ -227,6 +232,35 @@ suporte.post(
     );
     if ('erro' in resultado) return res.status(resultado.status).json({ message: resultado.erro });
     res.json(await verConversa(alvo.pedido, alvo.canal, 'suporte'));
+  })
+);
+
+/** Contestação: as provas da entrega e a decisão (se já houver). */
+suporte.get(
+  '/:id/provas',
+  wrap(async (req, res) => {
+    const alvo = daConversa(String(req.params.id));
+    if (!alvo || alvo.canal !== 'contestacao') return res.status(404).json({ message: 'Contestação não encontrada.' });
+    const provas = await provasDaEntrega(alvo.pedido);
+    if (!provas) return res.status(404).json({ message: 'Contestação não encontrada.' });
+    res.json({ provas });
+  })
+);
+
+const DECISOES: DecisaoDaContestacao[] = ['manter', 'reembolso_ddq', 'reembolso_debito'];
+
+/** Decide a contestação: manter (com provas), reembolso pelo DDQ ou reembolso com débito do entregador. */
+suporte.post(
+  '/:id/decidir',
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const alvo = daConversa(String(req.params.id));
+    if (!alvo || alvo.canal !== 'contestacao') return res.status(404).json({ message: 'Contestação não encontrada.' });
+    const decisao = DECISOES.find((item) => item === req.body?.decisao);
+    if (!decisao) return res.status(400).json({ message: 'Escolha a decisão.' });
+    const staff = res.locals.staff?.user as { name?: string; email?: string } | undefined;
+    const resultado = await decidirContestacao(alvo.pedido, decisao, staff?.name || staff?.email || 'Atendimento');
+    if ('erro' in resultado) return res.status(resultado.status).json({ message: resultado.erro });
+    res.json(resultado);
   })
 );
 

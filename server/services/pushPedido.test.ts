@@ -75,7 +75,7 @@ describe('aviso no celular', () => {
       body: 'Seu pedido foi aceito e já está em produção. 🍳'
     });
     expect(pushMessage(pedido('delivery', { courierName: 'Leandro Silva' }), 'P')?.body).toBe(
-      'Saiu para entrega! Quem está levando: Leandro.'
+      'Saiu para entrega! Quem está levando: Leandro. Caso a entrega seja em apartamento ou prédios. O entregador não tem obrigação de subir em apartamentos ou prédios.'
     );
     expect(pushMessage(pedido('finished', { fulfillment: 'pickup' }), 'P')?.body).toContain('Retirada feita');
     expect(pushMessage(pedido('waiting'), 'P')).toBeNull();
