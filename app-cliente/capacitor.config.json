@@ -1,0 +1,15 @@
+{
+  "appId": "br.com.deliverydasquebradas.cliente",
+  "appName": "Delivery das Quebradas",
+  "webDir": "www",
+  "backgroundColor": "#17130e",
+  "server": {
+    "url": "https://deliverydasquebradas.maispedidoai.tech/pedir",
+    "allowNavigation": [
+      "deliverydasquebradas.maispedidoai.tech"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

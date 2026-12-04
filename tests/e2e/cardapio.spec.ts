@@ -25,7 +25,7 @@ test.describe('cardápio digital público', () => {
     await iniciarSessao(page, sessao); // só para conferir o gestor de pedidos no fim; o cardápio é público
 
     await page.goto(`/pedido/${loja.slug}`);
-    await expect(page.getByRole('heading', { level: 1, name: 'Seu pedido, do seu jeito.' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: loja.produto.name })).toBeVisible();
 
     // Adiciona o produto e abre o carrinho.

@@ -493,7 +493,7 @@ export interface StorefrontAppearance {
   logo?: string;
   /** Foto de capa no topo do cardápio (data URL, horizontal). */
   cover?: string;
-  /** Título grande do topo (padrão: "Seu pedido, do seu jeito."). */
+  /** Título grande do topo (antigo; o topo da loja no app mostra o nome da loja). */
   headline?: string;
   /** Frase abaixo do título (padrão: a descrição da loja). */
   tagline?: string;

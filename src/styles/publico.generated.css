@@ -3436,16 +3436,6 @@ svg.icon {
 :root[data-theme="dark"] .campo input,:root[data-theme="dark"] .campo select{border:1px solid var(--p-linha);background:var(--p-branco);color:var(--p-texto)}
 :root[data-theme="dark"] .campo input:focus,:root[data-theme="dark"] .campo select:focus{outline:2px solid var(--p-amarelo);border-color:var(--p-amarelo-escuro)}
 :root[data-theme="dark"] .storefront-shell{background:#1a1a1a;color:#cfcfcf}
-:root[data-theme="dark"] .storefront-hero{background:#1b1b1b;border-bottom:1px solid #3f3f3f}
-:root[data-theme="dark"] .storefront-hero::after{background:radial-gradient(circle, rgba(252,190,20,0.13), rgba(252,190,20,0.04) 55%, transparent 70%)}
-:root[data-theme="dark"] .storefront-brand > span{background:linear-gradient(135deg, #fcbe14, #fcbe14);color:#0f0f0f}
-:root[data-theme="dark"] .storefront-brand small{color:#b3b3b3}
-:root[data-theme="dark"] .storefront-status{background:#111111;color:#b3b3b3}
-:root[data-theme="dark"] .storefront-status i{background:#5b5b5b}
-:root[data-theme="dark"] .storefront-status.is-open{background:#0f1a14;color:#fcbe14}
-:root[data-theme="dark"] .storefront-status.is-open i{background:#d6a00b;box-shadow:0 0 0 3px rgba(24,183,126,0.255)}
-:root[data-theme="dark"] .storefront-hero > p{color:#b3b3b3}
-:root[data-theme="dark"] .storefront-estimates span{border:1px solid #434343;background:#1a1a1a;color:#bbbbbb}
 :root[data-theme="dark"] .storefront-categories{background:rgba(25,25,25,0.94);border-bottom:1px solid rgba(64,64,64,0.8)}
 :root[data-theme="dark"] .storefront-categories button{border:1px solid #404040;background:#1b1b1b;color:#b3b3b3}
 :root[data-theme="dark"] .storefront-categories button.active{border-color:transparent;background:transparent;color:#0f0f0f}
@@ -3531,7 +3521,6 @@ svg.icon {
 :root[data-theme="dark"] .storefront-optin{color:#cfcfcf}
 :root[data-theme="dark"] .storefront-optin input{accent-color:#fcbe14}
 :root[data-theme="dark"] .storefront-field-hint{color:#b3b3b3}
-:root[data-theme="dark"] .storefront-estimates .storefront-cashback-badge{border-color:#3e6354;background:#101d17;color:#fcbe14}
 :root[data-theme="dark"] .storefront-cashback label{border:1px dashed #8fd3b6;background:#101d17}
 :root[data-theme="dark"] .storefront-cashback input{accent-color:#d6a00b}
 :root[data-theme="dark"] .storefront-cashback strong{color:#c7c7c7}
@@ -3539,7 +3528,6 @@ svg.icon {
 :root[data-theme="dark"] .storefront-cashback-earn{background:#101d17;color:#fcbe14}
 :root[data-theme="dark"] .storefront-item-details{color:#b3b3b3}
 :root[data-theme="dark"] .storefront-item-edit{border:0;background:none;color:#fcbe14}
-:root[data-theme="dark"] .storefront-estimates .storefront-closed-badge{border-color:#5a2c2f;background:#250b0b;color:#e4777c}
 :root[data-theme="dark"] .storefront-hours{color:#bbbbbb}
 :root[data-theme="dark"] .storefront-hours ul{border:1px solid #434343;background:#1a1a1a}
 :root[data-theme="dark"] .storefront-pix{border:2px solid #436958;background:#101d17}
@@ -3584,12 +3572,6 @@ svg.icon {
 :root[data-theme="dark"] .storefront-tracking a.storefront-repeat-button{background:#fcbe14;color:#0f0f0f}
 :root[data-theme="dark"] .courier-map p.is-stale{color:#f7bb64}
 :root[data-theme="dark"] .courier-map-pin{background:#1b1b1b;box-shadow:0 2px 8px rgba(0,0,0,0.51)}
-:root[data-theme="dark"] .storefront-logo{box-shadow:0 0 0 1px rgba(0,0,0,0.102)}
-:root[data-theme="dark"] .storefront-hero.has-cover{color:#ffffff;background:#1d1d1d}
-:root[data-theme="dark"] .storefront-hero.has-cover::before{background:linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.62) 100%)}
-:root[data-theme="dark"] .storefront-hero.has-cover h1{color:#ffffff}
-:root[data-theme="dark"] .storefront-hero.has-cover .storefront-brand small,:root[data-theme="dark"] .storefront-hero.has-cover > p{color:rgba(255,255,255,0.85)}
-:root[data-theme="dark"] .storefront-hero.has-cover .storefront-estimates span{border-color:rgba(51,51,51,0.25);background:rgba(0,0,0,0.35);color:#ffffff}
 :root[data-theme="dark"] .storefront-search input{border:1px solid #3f3f3f;background:#1b1b1b
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
     no-repeat 16px center;color:#cfcfcf;outline:0}
@@ -3623,8 +3605,6 @@ svg.icon {
 :root[data-theme="dark"] .storefront-instagram{border:1px solid color-mix(in srgb, currentColor 30%, transparent);background:color-mix(in srgb, currentColor 8%, transparent);color:inherit}
 :root[data-theme="dark"] .storefront-instagram:hover{background:color-mix(in srgb, currentColor 16%, transparent)}
 :root[data-theme="dark"] .storefront-instagram:focus-visible{outline:2px solid currentColor}
-:root[data-theme="dark"] .storefront-app-back{background:#111111;color:#ffffff;box-shadow:0 4px 14px rgba(0,0,0,0.425)}
-:root[data-theme="dark"] .storefront-app-back:hover{background:#000000}
 :root[data-theme="dark"] .storefront-codigo-entrega{background:#1d1808;color:#e6e3df}
 :root[data-theme="dark"] .storefront-codigo-entrega small{color:#b3b3b3}
 :root[data-theme="dark"] .sf-rede-falar,:root[data-theme="dark"] .sf-rede-contestar{border:0;background:#17130e;color:#ffffff}

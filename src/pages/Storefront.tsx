@@ -602,10 +602,7 @@ export function Storefront() {
     : null;
   // Gorjeta para o entregador (só entrega, quando a Central liga): vai 100% para quem entrega.
   const gorjetaValida = !tableMode && fulfillment === 'delivery' && store?.gorjeta ? gorjeta : 0;
-  const orderTotal = Math.max(
-    0,
-    Math.round((subtotal + fee - discount - cashbackApplied + gorjetaValida) * 100) / 100
-  );
+  const orderTotal = Math.max(0, Math.round((subtotal + fee - discount - cashbackApplied + gorjetaValida) * 100) / 100);
   // "100", "100,00", "R$ 1.000,00": só com vírgula o ponto é de milhar.
   const changeRaw = changeFor.trim().replace(/^R\$\s*/, '');
   const changeValue = Number(changeRaw.includes(',') ? changeRaw.replace(/\./g, '').replace(',', '.') : changeRaw);
@@ -923,86 +920,116 @@ export function Storefront() {
 
   return (
     <main className="storefront-shell">
-      <header className={`storefront-hero${appearance?.cover ? ' has-cover' : ''}`}>
-        {viaApp && (
-          <Link className="storefront-app-back" to="/pedir">
-            <span aria-hidden="true">←</span> Lojas
-          </Link>
-        )}
-        {appearance?.cover && <img className="storefront-cover" src={appearance.cover} alt="" aria-hidden="true" />}
-        <div className="storefront-brand">
-          {store.business.logo ? (
-            <img className="storefront-logo" src={store.business.logo} alt={`Logo de ${store.business.name}`} />
-          ) : (
-            <span>{storeInitials(store.business.name)}</span>
+      <header className={`sf-topo${appearance?.cover ? ' has-cover' : ''}`}>
+        <div className="sf-capa">
+          {appearance?.cover && <img src={appearance.cover} alt="" aria-hidden="true" />}
+          {viaApp && (
+            <Link className="sf-voltar" to="/pedir" aria-label="Voltar para as lojas">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path
+                  d="M15 5 8 12l7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
           )}
-          <div>
-            <small>Pedido direto</small>
-            <strong>{store.business.name}</strong>
+        </div>
+        <div className="sf-cartao-loja">
+          <div className="sf-loja-linha">
+            {store.business.logo ? (
+              <img className="sf-loja-logo" src={store.business.logo} alt={`Logo de ${store.business.name}`} />
+            ) : (
+              <span className="sf-loja-logo" aria-hidden="true">
+                {storeInitials(store.business.name)}
+              </span>
+            )}
+            <div className="sf-loja-nome">
+              <h1>{store.business.name}</h1>
+              <p>
+                {[
+                  appearance?.tagline || store.business.description,
+                  [store.business.city, store.business.state].filter(Boolean).join('/')
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            </div>
+            {appearance?.instagram && (
+              <a
+                className="storefront-instagram"
+                href={instagramUrl(appearance.instagram)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram de ${store.business.name} (@${appearance.instagram})`}
+              >
+                <Icon name="instagram" />
+                <span>@{appearance.instagram}</span>
+              </a>
+            )}
           </div>
-          {appearance?.instagram && (
-            <a
-              className="storefront-instagram"
-              href={instagramUrl(appearance.instagram)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Instagram de ${store.business.name} (@${appearance.instagram})`}
-            >
-              <Icon name="instagram" />
-              <span>@{appearance.instagram}</span>
-            </a>
+          <dl className="sf-info">
+            <div className={`sf-info-status${store.settings.acceptingOrders ? ' is-open' : ''}`}>
+              <dt>Agora</dt>
+              <dd>
+                <i aria-hidden="true" />
+                {store.settings.acceptingOrders
+                  ? store.opening?.text || 'Aberta'
+                  : store.busyUntil
+                    ? `Volta às ${new Date(store.busyUntil).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+                    : 'Fechada'}
+              </dd>
+            </div>
+            {store.settings.deliveryEnabled && (
+              <div>
+                <dt>Entrega</dt>
+                <dd>até {store.settings.estimatedDeliveryMinutes} min</dd>
+              </div>
+            )}
+            {store.settings.pickupEnabled && (
+              <div>
+                <dt>Retirada</dt>
+                <dd>{store.settings.estimatedPickupMinutes} min</dd>
+              </div>
+            )}
+          </dl>
+          {((store.opening && !store.opening.open) || cashbackOn) && (
+            <div className="sf-selos">
+              {store.opening && !store.opening.open && (
+                <span className="storefront-closed-badge">
+                  {store.opening.text}
+                  {store.orderable && store.settings.scheduling?.enabled ? ' · agende seu pedido' : ''}
+                </span>
+              )}
+              {cashbackOn && (
+                <span className="storefront-cashback-badge">
+                  Ganhe {String(cashbackConfig(store.settings).percent).replace('.', ',')}% de volta em cashback
+                </span>
+              )}
+            </div>
+          )}
+          {tableMode && (
+            <p className="storefront-table-banner">
+              <b>Mesa {tableNumber}</b> Faça seu pedido por aqui: levamos até a sua mesa.
+            </p>
+          )}
+          {store.settings.openingHours?.enabled && (
+            <details className="storefront-hours">
+              <summary>Horário de funcionamento</summary>
+              <ul>
+                {weekSummary(store.settings.openingHours).map((line) => (
+                  <li key={line.days}>
+                    <span>{line.days}</span>
+                    <b>{line.hours}</b>
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
         </div>
-        <div className={`storefront-status${store.settings.acceptingOrders ? ' is-open' : ''}`}>
-          <i />
-          {store.settings.acceptingOrders
-            ? store.opening?.text || 'Aceitando pedidos'
-            : store.busyUntil
-              ? `Muitos pedidos agora · voltamos às ${new Date(store.busyUntil).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
-              : 'Fechado agora'}
-        </div>
-        <h1>{appearance?.headline || 'Seu pedido, do seu jeito.'}</h1>
-        <p>
-          {[
-            appearance?.tagline || store.business.description || `Cardápio de ${store.business.name}`,
-            [store.business.city, store.business.state].filter(Boolean).join('/')
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
-        <div className="storefront-estimates">
-          {store.settings.deliveryEnabled && <span>Entrega em até {store.settings.estimatedDeliveryMinutes} min</span>}
-          {store.settings.pickupEnabled && <span>Retirada em {store.settings.estimatedPickupMinutes} min</span>}
-          {store.opening && !store.opening.open && (
-            <span className="storefront-closed-badge">
-              {store.opening.text}
-              {store.orderable && store.settings.scheduling?.enabled ? ' · agende seu pedido' : ''}
-            </span>
-          )}
-          {cashbackOn && (
-            <span className="storefront-cashback-badge">
-              Ganhe {String(cashbackConfig(store.settings).percent).replace('.', ',')}% de volta em cashback
-            </span>
-          )}
-        </div>
-        {tableMode && (
-          <p className="storefront-table-banner">
-            <b>Mesa {tableNumber}</b> Faça seu pedido por aqui: levamos até a sua mesa.
-          </p>
-        )}
-        {store.settings.openingHours?.enabled && (
-          <details className="storefront-hours">
-            <summary>Horário de funcionamento</summary>
-            <ul>
-              {weekSummary(store.settings.openingHours).map((line) => (
-                <li key={line.days}>
-                  <span>{line.days}</span>
-                  <b>{line.hours}</b>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
       </header>
 
       {!checkout ? (

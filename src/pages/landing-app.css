@@ -502,3 +502,28 @@
 .la h1 {
   line-height: 1.06;
 }
+
+/* Cartão do app do cliente: fundo preto com a logo do carrinho e o botão amarelo. */
+:root .la .la-cartao.is-cliente,
+:root[data-theme='dark'] .la .la-cartao.is-cliente {
+  background: #17130e;
+  color: #f3ede4;
+  border: 1px solid #2c261f;
+}
+:root .la .la-cartao.is-cliente h2,
+:root .la .la-cartao.is-cliente p,
+:root[data-theme='dark'] .la .la-cartao.is-cliente h2,
+:root[data-theme='dark'] .la .la-cartao.is-cliente p {
+  color: #f3ede4;
+}
+:root .la .la-cartao.is-cliente .la-k,
+:root[data-theme='dark'] .la .la-cartao.is-cliente .la-k {
+  background: rgba(252, 190, 20, 0.14);
+  color: #fcbe14;
+}
+:root .la .la-cartao.is-cliente a.lp-btn,
+:root[data-theme='dark'] .la .la-cartao.is-cliente a.lp-btn {
+  background: #fcbe14;
+  color: #17130e;
+  border-color: #fcbe14;
+}

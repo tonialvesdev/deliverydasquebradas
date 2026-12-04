@@ -53,4 +53,12 @@ app-entregador/android/build/
 app-entregador/android/.gradle/
 app-entregador/android/local.properties
 app-entregador/android/app/google-services.json
+
+# App Android do cliente (gerado por scripts/apk-cliente.mjs)
+app-cliente/node_modules/
+app-cliente/android/app/build/
+app-cliente/android/build/
+app-cliente/android/.gradle/
+app-cliente/android/local.properties
+app-cliente/android/app/google-services.json
 release-apk/

@@ -223,6 +223,30 @@ export function Landing() {
           </div>
         </section>
 
+        <section className="la-secao la-app-cliente" id="app" aria-labelledby="la-app-titulo">
+          <div className="la-cartao is-cliente lp-reveal">
+            <img className="la-cartao-icone is-app" src="/cliente-192.png" alt="" width={72} height={72} />
+            <div>
+              <p className="la-k">App do cliente</p>
+              <h2 id="la-app-titulo" data-titulo="">
+                Peça pelo celular ou pelo computador.
+              </h2>
+              <p>
+                No Android, baixe o app e peça com um toque. No iPhone ou no computador, é só abrir pelo navegador: as
+                lojas, a sacola e o acompanhamento são os mesmos.
+              </p>
+            </div>
+            <div className="la-entregadores-acoes">
+              <a className="lp-btn la-btn-grande" href="/downloads/cliente/cliente-ddq.apk" download>
+                Baixar o app (Android)
+              </a>
+              <Link className="la-link-iphone" to="/pedir">
+                iPhone ou computador: pedir pelo site
+              </Link>
+            </div>
+          </div>
+        </section>
+
         <section className="la-escuro" id="lojas" aria-labelledby="la-lojas-titulo">
           <div className="la-escuro-in">
             <div>
@@ -235,10 +259,7 @@ export function Landing() {
                 num painel só.
               </p>
               <div className="la-acoes lp-reveal">
-                <a
-                  className="lp-btn la-btn-grande"
-                  href={linkConsultor('inicio')}
-                >
+                <a className="lp-btn la-btn-grande" href={linkConsultor('inicio')}>
                   Quero vender no app
                 </a>
                 <Link className="lp-btn ghost la-btn-grande" to="/download">

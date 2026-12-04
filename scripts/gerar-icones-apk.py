@@ -1,15 +1,19 @@
-"""Ícones e tela de abertura do app Android do entregador (app-entregador/android), a partir de public/entregador-512.png.
+"""Ícones e tela de abertura dos apps Android: do entregador (app-entregador, a partir de public/entregador-512.png)
+ou do cliente (app-cliente, a partir de public/cliente-512.png).
 
-    python scripts/gerar-icones-apk.py
+    python scripts/gerar-icones-apk.py            (entregador)
+    python scripts/gerar-icones-apk.py cliente
 """
+import sys
 from pathlib import Path
 
 from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
-RES = RAIZ / "app-entregador" / "android" / "app" / "src" / "main" / "res"
+APP = "cliente" if len(sys.argv) > 1 and sys.argv[1] == "cliente" else "entregador"
+RES = RAIZ / f"app-{APP}" / "android" / "app" / "src" / "main" / "res"
 FUNDO = (0x17, 0x13, 0x0E, 255)
-icone = Image.open(RAIZ / "public" / "entregador-512.png").convert("RGBA")
+icone = Image.open(RAIZ / "public" / f"{APP}-512.png").convert("RGBA")
 
 DENSIDADES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 for nome, escala in DENSIDADES.items():

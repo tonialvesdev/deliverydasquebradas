@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { lookupCep } from '../hooks/useDeliveryQuote';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api/client';
-import { LogoSimbolo } from '../components/LogoSimbolo';
 import { ThemeToggle } from '../components/ThemeToggle';
 import {
   arrangeStores,
@@ -27,6 +26,8 @@ import {
   type MarketplaceStore,
   type SavedAddress
 } from '../utils/marketplace';
+import { Icone, IconeCategoria } from '../components/marketplace/IconesMk';
+import { useIconeDoCliente } from '../hooks/useIconeDoCliente';
 import './marketplace.css';
 
 const formatCurrency = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -77,9 +78,7 @@ function CartaoLoja({
           {store.logo ? (
             <img src={store.logo} alt="" loading="lazy" />
           ) : (
-            <span aria-hidden="true">
-              {MARKETPLACE_CATEGORIES.find((category) => category.id === store.category)?.emoji}
-            </span>
+            <IconeCategoria id={store.category} tamanho={26} />
           )}
         </span>
         <span className="mk-card-body">
@@ -119,7 +118,7 @@ function CartaoLoja({
         aria-label={favorita ? `Tirar ${store.name} dos favoritos` : `Favoritar ${store.name}`}
         onClick={() => onFavoritar(store.slug)}
       >
-        {favorita ? '♥' : '♡'}
+        <Icone nome="favoritos" tamanho={20} />
       </button>
     </article>
   );
@@ -337,6 +336,7 @@ export function Marketplace() {
   useEffect(() => {
     document.title = 'Delivery das Quebradas · Peça agora';
   }, []);
+  useIconeDoCliente();
 
   // Pratos de todas as lojas, enquanto digita (espera parar de digitar).
   useEffect(() => {
@@ -393,14 +393,16 @@ export function Marketplace() {
     <div className="mk">
       <header className="mk-top">
         <Link to="/" className="mk-marca" aria-label="Delivery das Quebradas, página inicial">
-          <LogoSimbolo className="mk-marca-icone" />
+          <img className="mk-marca-icone" src="/cliente-192.png" alt="" width={34} height={34} />
           <span>
             Delivery <b>das Quebradas</b>
           </span>
         </Link>
         <button type="button" className="mk-endereco" onClick={() => setEditandoEndereco(true)}>
           <small>{endereco ? 'Entregar em' : 'Onde você está?'}</small>
-          <span>{endereco ? endereco.label : 'Informe seu endereço'} ▾</span>
+          <span>
+            {endereco ? endereco.label : 'Informe seu endereço'} <Icone nome="baixo" tamanho={16} />
+          </span>
         </button>
         <form
           className="mk-busca"
@@ -410,7 +412,7 @@ export function Marketplace() {
             setAba('inicio');
           }}
         >
-          <span aria-hidden="true">🔍</span>
+          <Icone nome="busca" tamanho={18} />
           <input
             ref={campoBusca}
             type="search"
@@ -489,7 +491,7 @@ export function Marketplace() {
             </h1>
             {minhasFavoritas.length === 0 ? (
               <div className="mk-vazio">
-                <p>Toque no ♡ de uma loja para guardar aqui.</p>
+                <p>Toque no coração de uma loja para guardar aqui.</p>
               </div>
             ) : (
               <div className="mk-grade">
@@ -531,7 +533,9 @@ export function Marketplace() {
                       aria-pressed={categoria === item.id}
                       onClick={() => escolherCategoria(item.id)}
                     >
-                      <span aria-hidden="true">{item.emoji}</span>
+                      <span className="mk-cat-icone">
+                        <IconeCategoria id={item.id} />
+                      </span>
                       {item.label}
                     </button>
                   ))}
@@ -574,7 +578,9 @@ export function Marketplace() {
                       {prato.image ? (
                         <img src={prato.image} alt="" loading="lazy" />
                       ) : (
-                        <span aria-hidden="true">🍽️</span>
+                        <span className="mk-prato-sem-foto">
+                          <Icone nome="prato" />
+                        </span>
                       )}
                       <span>
                         <strong>{prato.name}</strong>
@@ -676,7 +682,8 @@ export function Marketplace() {
 
       <nav className="mk-abas" aria-label="Navegação do app">
         <button type="button" className={aba === 'inicio' ? 'is-on' : undefined} onClick={() => setAba('inicio')}>
-          <span aria-hidden="true">🏠</span>Início
+          <Icone nome="inicio" />
+          Início
         </button>
         <button
           type="button"
@@ -686,13 +693,16 @@ export function Marketplace() {
             campoBusca.current?.focus();
           }}
         >
-          <span aria-hidden="true">🔍</span>Buscar
+          <Icone nome="busca" />
+          Buscar
         </button>
         <button type="button" className={aba === 'favoritos' ? 'is-on' : undefined} onClick={() => setAba('favoritos')}>
-          <span aria-hidden="true">♥</span>Favoritos
+          <Icone nome="favoritos" />
+          Favoritos
         </button>
         <button type="button" className={aba === 'pedidos' ? 'is-on' : undefined} onClick={() => setAba('pedidos')}>
-          <span aria-hidden="true">🧾</span>Pedidos
+          <Icone nome="pedidos" />
+          Pedidos
         </button>
       </nav>
 

@@ -1,0 +1,15 @@
+{
+  "name": "app-cliente-ddq",
+  "private": true,
+  "description": "App Android do cliente: abre /pedir do Delivery das Quebradas num WebView próprio (Capacitor).",
+  "scripts": {
+    "apk": "node ../scripts/apk-cliente.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  }
+}

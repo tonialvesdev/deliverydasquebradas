@@ -1,0 +1,16 @@
+{
+  "name": "Delivery das Quebradas",
+  "short_name": "DDQ",
+  "description": "Peça das lojas do seu bairro e acompanhe até chegar.",
+  "id": "/pedir",
+  "start_url": "/pedir",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#17130e",
+  "theme_color": "#17130e",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/cliente-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/cliente-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
