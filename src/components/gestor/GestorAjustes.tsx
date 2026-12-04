@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { suggestPrepTimes } from '../../utils/linhaDoTempo';
+import { suggestPrepTimes, type PrepSuggestion } from '../../utils/linhaDoTempo';
 import { Icon } from '../Icon';
 import { pdvStatus } from '../pdv/operacao';
 import { orderFulfillment } from '../pdv/orders';
@@ -27,13 +27,16 @@ export function GestorAjustes({
   autoAccept,
   onAutoAcceptChange,
   prepTimes,
-  onPrepTimesChange
+  onPrepTimesChange,
+  sugestao
 }: {
   orders: PdvOrder[];
   autoAccept: boolean;
   onAutoAcceptChange: (value: boolean) => void;
   prepTimes: PrepTimes;
   onPrepTimesChange: (value: PrepTimes) => void;
+  /** Sugestão do servidor (todos os pedidos dos 14 dias); sem ela, a conta usa só os pedidos do quadro. */
+  sugestao?: PrepSuggestion | null;
 }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -60,7 +63,7 @@ export function GestorAjustes({
   const suggestion = useMemo(
     () =>
       editing
-        ? suggestPrepTimes(
+        ? (sugestao ?? suggestPrepTimes(
             orders
               .filter((order) => order.createdAt && !order.offline)
               .map((order) => ({
@@ -72,9 +75,9 @@ export function GestorAjustes({
                 statusHistory: order.statusHistory
               })),
             prepTimes
-          )
+          ))
         : null,
-    [editing, orders, prepTimes]
+    [editing, orders, prepTimes, sugestao]
   );
 
   const startEditing = () => {

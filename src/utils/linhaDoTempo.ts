@@ -176,3 +176,32 @@ export function suggestPrepTimes(
     samples: { counter: counter.length, delivery: delivery.length }
   };
 }
+
+type PrepTimesBase = { counterMin: number; counterMax: number; deliveryMin: number; deliveryMax: number };
+
+/**
+ * Junta a sugestão do servidor (calculada com 0 para os grupos sem pedidos suficientes) com os tempos atuais:
+ * o grupo sem pedidos suficientes fica como está.
+ */
+export function mergePrepSuggestion(
+  suggestion: PrepSuggestion,
+  current: PrepTimesBase,
+  minSamples = MIN_SAMPLES
+): PrepSuggestion {
+  const counter = suggestion.samples.counter >= minSamples;
+  const delivery = suggestion.samples.delivery >= minSamples;
+  return {
+    counterMin: counter ? suggestion.counterMin : current.counterMin,
+    counterMax: counter ? suggestion.counterMax : current.counterMax,
+    deliveryMin: delivery ? suggestion.deliveryMin : current.deliveryMin,
+    deliveryMax: delivery ? suggestion.deliveryMax : current.deliveryMax,
+    samples: suggestion.samples
+  };
+}
+
+/** A sugestão se afasta do configurado (10 minutos ou mais em algum tempo): vale avisar a loja. */
+export function prepSuggestionDiffers(suggestion: PrepSuggestion, current: PrepTimesBase, threshold = 10) {
+  return (['counterMin', 'counterMax', 'deliveryMin', 'deliveryMax'] as const).some(
+    (key) => Math.abs(suggestion[key] - current[key]) >= threshold
+  );
+}

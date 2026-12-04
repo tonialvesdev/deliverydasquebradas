@@ -18,6 +18,8 @@ export type PdvOrder = {
   id: number;
   customer: string;
   customerOrders: number;
+  /** Desde quando o cliente pede na loja (ISO do pedido mais antigo dele). */
+  customerSince?: string;
   phone: string;
   address: string;
   items: string[];

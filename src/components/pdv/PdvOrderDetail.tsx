@@ -38,9 +38,19 @@ type Props = {
   onNotice?: (notice: string) => void;
   /** Todos os pedidos do quadro: o seletor de entregador sugere os próximos para sair juntos. */
   orders?: PdvOrder[];
+  /** Fotos dos produtos do cardápio (id do produto → imagem), mostradas ao lado de cada item. */
+  fotos?: Record<string, string>;
 };
 
+/** "mar/2026": mês e ano do primeiro pedido do cliente na loja. */
+const clienteDesde = (iso: string) =>
+  new Date(iso)
+    .toLocaleDateString('pt-BR', { month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo' })
+    .replace('.', '')
+    .replace(' de ', '/');
+
 /** Detalhe de um pedido: cliente, entrega, pagamento, itens e as ações da etapa. */
+
 export function PdvOrderDetail({
   order: selectedOrder,
   prepTimes,
@@ -54,7 +64,8 @@ export function PdvOrderDetail({
   onPaymentChange,
   onNotice,
   orders = [],
-  layout = 'page'
+  layout = 'page',
+  fotos
 }: Props) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const cancelledNow = useRef(false);
@@ -128,6 +139,9 @@ export function PdvOrderDetail({
               {selectedOrder.customerOrders > 1
                 ? `Já pediu ${selectedOrder.customerOrders} vezes na loja`
                 : 'Primeiro pedido na loja'}
+              {selectedOrder.customerSince && selectedOrder.customerOrders > 1
+                ? ` · cliente desde ${clienteDesde(selectedOrder.customerSince)}`
+                : ''}
             </small>
           </div>
           {isFrequentCustomer(selectedOrder) && (
@@ -485,10 +499,11 @@ export function PdvOrderDetail({
           </header>
           <div className="pdv-detail-items">
             {selectedOrder.items
-              .filter((item) => !/^Obs\.:/i.test(item))
-              .map((item, index) => (
+              .map((item, posicao) => ({ item, foto: fotos?.[selectedOrder.lineItems?.[posicao]?.productId ?? ''] }))
+              .filter(({ item }) => !/^Obs\.:/i.test(item))
+              .map(({ item, foto }, index) => (
                 <article key={`${item}-${index}`}>
-                  <span>{index + 1}</span>
+                  {foto ? <img className="pdv-item-foto" src={foto} alt="" loading="lazy" /> : <span>{index + 1}</span>}
                   <div>
                     <strong>{item}</strong>
                     <small>Item confirmado</small>

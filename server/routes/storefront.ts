@@ -1,3 +1,5 @@
+import { resumoDoInicio } from '../../src/utils/inicioDoDia';
+import { MIN_SAMPLES, suggestPrepTimes } from '../../src/utils/linhaDoTempo';
 import { subscribeOrder, unsubscribeOrder, validSubscription, vapidKeys } from '../services/pushPedido';
 import {
   cashbackCodeAvailable,
@@ -448,6 +450,46 @@ export function customerOrderCountFor(orders: StorefrontOrder[], businessId: str
       (item) => item.businessId === businessId && item.status !== 'cancelled' && digitsOf(item.customerPhone) === digits
     ).length + 1
   );
+}
+
+/**
+ * Desde quando o cliente pede na loja (o pedido mais antigo dele, pelo telefone, sem os cancelados). Sem pedido
+ * anterior ou sem telefone que identifique alguém, não marca nada.
+ */
+export function customerSinceFor(orders: StorefrontOrder[], businessId: string, phone: string | undefined) {
+  const digits = digitsOf(phone ?? '');
+  if (digits.length < 10) return undefined;
+  let first: string | undefined;
+  for (const item of orders)
+    if (
+      item.businessId === businessId &&
+      item.status !== 'cancelled' &&
+      digitsOf(item.customerPhone) === digits &&
+      (!first || item.createdAt < first)
+    )
+      first = item.createdAt;
+  return first;
+}
+
+/**
+ * Pedidos antigos (de antes de gravar "cliente desde"): completa com o pedido mais antigo do mesmo telefone no
+ * histórico da loja, sem os cancelados. Só quando há um pedido anterior a este.
+ */
+export function withCustomerSince(board: StorefrontOrder[], history: StorefrontOrder[]) {
+  const first = new Map<string, string>();
+  for (const item of history) {
+    if (item.status === 'cancelled') continue;
+    const digits = digitsOf(item.customerPhone ?? '');
+    if (digits.length < 10) continue;
+    const key = `${item.businessId}:${digits}`;
+    const known = first.get(key);
+    if (!known || item.createdAt < known) first.set(key, item.createdAt);
+  }
+  return board.map((order) => {
+    if (order.customerSince) return order;
+    const since = first.get(`${order.businessId}:${digitsOf(order.customerPhone ?? '')}`);
+    return since && since < order.createdAt ? { ...order, customerSince: since } : order;
+  });
 }
 
 /** Próximo número de pedido do estabelecimento; vale para todas as origens. */
@@ -1035,6 +1077,7 @@ export async function createStorefrontOrder(
     const orderNumber = nextOrderNumber(orders, businessId);
     const ticketNumber = nextTicketNumber(orders, businessId, ticketSince);
     const customerOrderCount = customerOrderCountFor(orders, businessId, customerPhone);
+    const customerSince = customerSinceFor(orders, businessId, customerPhone);
     // Agendado espera em "Novos": vai para o preparo perto do horário.
     // Pix automático: não vai para a cozinha antes de pago (na mesa, o cliente já está sendo atendido).
     const awaitingPayment = Boolean(pixProvider && payment === 'pix' && fulfillment !== 'table' && total > 0);
@@ -1046,6 +1089,7 @@ export async function createStorefrontOrder(
       orderNumber,
       ...(ticketNumber ? { ticketNumber } : {}),
       ...(customerOrderCount ? { customerOrderCount } : {}),
+      ...(customerSince ? { customerSince } : {}),
       source,
       externalId,
       ...(doApp ? { marketplace: true, commissionPercent: percentualDoApp } : {}),
@@ -2151,11 +2195,38 @@ router.get(
     );
     // O quadro só precisa dos pedidos em andamento e dos últimos encerrados; o histórico inteiro ficaria cada vez mais pesado.
     let closed = 0;
-    res.json(
-      all.filter((order) =>
-        order.status === 'finished' || order.status === 'cancelled' ? ++closed <= CLOSED_ORDERS_ON_BOARD : true
-      )
+    const board = all.filter((order) =>
+      order.status === 'finished' || order.status === 'cancelled' ? ++closed <= CLOSED_ORDERS_ON_BOARD : true
     );
+    res.json(withCustomerSince(board, all));
+  })
+);
+
+/**
+ * Tempo de preparo inteligente: a sugestão de src/utils/linhaDoTempo calculada sobre todos os pedidos dos últimos
+ * 14 dias (o quadro só tem os mais recentes). Grupo sem pedidos suficientes volta com 0 e samples abaixo do mínimo:
+ * a tela mantém o tempo atual dele.
+ */
+router.get(
+  '/prep-suggestion',
+  requirePermission('orders'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    const orders = await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id);
+    const suggestion = suggestPrepTimes(orders, { counterMin: 0, counterMax: 0, deliveryMin: 0, deliveryMax: 0 });
+    res.json({ suggestion, minSamples: MIN_SAMPLES });
+  })
+);
+
+/** Início do dia do gestor: hoje × semana passada, mês × mês anterior e os últimos 7 dias (src/utils/inicioDoDia). */
+router.get(
+  '/inicio',
+  requirePermission('reports'),
+  wrap(async (req: AuthenticatedRequest, res) => {
+    const business = await currentBusiness(req.userId!);
+    if (!business) return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
+    res.json(resumoDoInicio(await readCollectionBy<StorefrontOrder>('storefront-orders', 'businessId', business.id)));
   })
 );
 
@@ -2280,7 +2351,11 @@ router.post(
           })(),
           ...(() => {
             const customerOrderCount = customerOrderCountFor(orders, business.id, parsed.value.customerPhone);
-            return customerOrderCount ? { customerOrderCount } : {};
+            const customerSince = customerSinceFor(orders, business.id, parsed.value.customerPhone);
+            return {
+              ...(customerOrderCount ? { customerOrderCount } : {}),
+              ...(customerSince ? { customerSince } : {})
+            };
           })(),
           source,
           externalId,

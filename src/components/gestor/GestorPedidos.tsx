@@ -27,9 +27,12 @@ import { menuCounts } from './gestor';
 import { GestorAjustes } from './GestorAjustes';
 import { GestorCardapio } from './GestorCardapio';
 import { GestorEmRota } from './GestorEmRota';
+import { GestorHoje } from './GestorHoje';
+import { GestorMonitor } from './GestorMonitor';
 import { GestorQuadro } from './GestorQuadro';
+import { mergePrepSuggestion, prepSuggestionDiffers, type PrepSuggestion } from '../../utils/linhaDoTempo';
 
-type View = 'pedidos' | 'rota' | 'cardapio';
+type View = 'hoje' | 'pedidos' | 'rota' | 'monitor' | 'cardapio';
 
 const SORT_KEY = 'gestor-ordem';
 const iniciais = (nome: string) =>
@@ -122,8 +125,29 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
       .catch(() => undefined);
   }, []);
 
+  // Tempo de preparo inteligente: o servidor calcula pelos pedidos dos últimos 14 dias (a cada 30 minutos).
+  const [sugestaoBruta, setSugestaoBruta] = useState<{ suggestion: PrepSuggestion; minSamples: number } | null>(
+    null
+  );
+  useEffect(() => {
+    const carregar = () =>
+      api
+        .sugestaoDePreparo()
+        .then(({ suggestion, minSamples }) => setSugestaoBruta(suggestion ? { suggestion, minSamples } : null))
+        .catch(() => undefined);
+    void carregar();
+    const id = window.setInterval(carregar, 30 * 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const sugestaoPreparo = sugestaoBruta
+    ? mergePrepSuggestion(sugestaoBruta.suggestion, settings.prepTimes, sugestaoBruta.minSamples)
+    : null;
+  const preparoDesalinhado = Boolean(sugestaoPreparo && prepSuggestionDiffers(sugestaoPreparo, settings.prepTimes));
+
   // Itens esgotados ou pausados: contador da aba Cardápio.
   const [menuOff, setMenuOff] = useState(0);
+  // Fotos dos produtos para o pedido aberto ao lado (só os que têm foto no cardápio).
+  const [fotos, setFotos] = useState<Record<string, string>>({});
   useEffect(() => {
     if (view === 'cardapio') return;
     api
@@ -131,6 +155,9 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
       .then(({ products }) => {
         const counts = menuCounts(products);
         setMenuOff(counts.paused + counts.soldOut);
+        setFotos(
+          Object.fromEntries(products.filter((product) => product.image).map((product) => [product.id, product.image!]))
+        );
       })
       .catch(() => undefined);
   }, [view]);
@@ -187,8 +214,10 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
   };
 
   const tabs: { id: View; label: string; icon: IconName; count?: number }[] = [
+    { id: 'hoje', label: 'Hoje', icon: 'trend' },
     { id: 'pedidos', label: 'Quadro', icon: 'panel', count: active },
     { id: 'rota', label: 'Em rota', icon: 'scooter', count: inRoute },
+    { id: 'monitor', label: 'Monitor', icon: 'gauge' },
     { id: 'cardapio', label: 'Cardápio', icon: 'utensils', count: menuOff }
   ];
 
@@ -257,10 +286,28 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
             <Icon name={cancelados2h ? 'alert' : 'check'} />
             {cancelados2h === 1 ? '1 cancelado nas últimas 2h' : `${cancelados2h} cancelados nas últimas 2h`}
           </span>
-          <span className="gestor-sinal is-neutro" title="Tempo de preparo: mude em Ajustes">
-            <Icon name="clock" />
-            Preparo: {settings.prepTimes.deliveryMin}–{settings.prepTimes.deliveryMax} min
-          </span>
+          {preparoDesalinhado && sugestaoPreparo ? (
+            <button
+              type="button"
+              className="gestor-sinal is-amarelo"
+              title={`Pelos pedidos dos últimos 14 dias: balcão ${sugestaoPreparo.counterMin}–${sugestaoPreparo.counterMax} min, entrega ${sugestaoPreparo.deliveryMin}–${sugestaoPreparo.deliveryMax} min. Toque para usar.`}
+              onClick={() => {
+                const { samples: _amostras, ...tempos } = sugestaoPreparo;
+                changePrepTimes(tempos);
+                pdv.setSyncNotice(
+                  `Tempo de preparo ajustado pelo seu histórico: entrega ${tempos.deliveryMin}–${tempos.deliveryMax} min. Dá para mudar em Ajustes.`
+                );
+              }}
+            >
+              <Icon name="clock" />
+              Pedidos levam {sugestaoPreparo.deliveryMin}–{sugestaoPreparo.deliveryMax} min · ajustar
+            </button>
+          ) : (
+            <span className="gestor-sinal is-neutro" title="Tempo de preparo: mude em Ajustes">
+              <Icon name="clock" />
+              Preparo: {settings.prepTimes.deliveryMin}–{settings.prepTimes.deliveryMax} min
+            </span>
+          )}
         </div>
         <div className="gestor-farol-acoes">
           <OperationPulseChip
@@ -301,6 +348,7 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
             onAutoAcceptChange={changeAutoAccept}
             prepTimes={settings.prepTimes}
             onPrepTimesChange={changePrepTimes}
+            sugestao={sugestaoPreparo}
           />
         </div>
       </div>
@@ -400,6 +448,7 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
                 <PdvOrderDetail
                   key={selected.id}
                   layout="panel"
+                  fotos={fotos}
                   order={selected}
                   orders={pdv.orders}
                   prepTimes={settings.prepTimes}
@@ -449,6 +498,8 @@ export function GestorPedidos({ businessId, businessName }: { businessId: string
         </>
       )}
       {view === 'rota' && <GestorEmRota orders={pdv.orders} storeCenter={storeCenter} onOpenOrder={openOrder} />}
+      {view === 'hoje' && <GestorHoje itensFora={menuOff} onOpenMenu={() => setView('cardapio')} />}
+      {view === 'monitor' && <GestorMonitor orders={pdv.orders} onOpenOrder={openOrder} />}
       {view === 'cardapio' && (
         <GestorCardapio onOpenMenu={() => navigate({ pathname: '/dashboard', search: '?tela=cardapio' })} />
       )}

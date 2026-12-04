@@ -628,6 +628,8 @@ export interface StorefrontOrder {
   commissionPercent?: number;
   /** Quantos pedidos o cliente (pelo telefone) já fez na loja, contando este: 1 é o primeiro. Sai na comanda. */
   customerOrderCount?: number;
+  /** Data do pedido mais antigo do cliente na loja (pelo telefone), antes deste. Mostra "cliente desde". */
+  customerSince?: string;
   id: string;
   publicToken: string;
   businessId: string;

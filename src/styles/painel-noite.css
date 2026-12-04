@@ -36,3 +36,16 @@
   background: #17130e;
   color: #fcbe14;
 }
+:root[data-theme='dark'] .notification-intervalo button[aria-checked='true'] {
+  border-color: #fcbe14;
+  background: #fcbe14;
+  color: #17130e;
+}
+:root[data-theme='dark'] .gestor-monitor-avatar {
+  background: #fcbe14;
+  color: #17130e;
+}
+:root[data-theme='dark'] .gestor-hoje-numeros article.is-destaque {
+  border-color: #3a342d;
+  background: #0e0b08;
+}

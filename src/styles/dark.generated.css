@@ -794,6 +794,9 @@
 :root[data-theme="dark"] .order-notification-trigger{border:1px solid #494949;background:#1b1b1b;color:#b3b3b3;box-shadow:0 4px 12px rgba(53,53,53,0.136)}
 :root[data-theme="dark"] .order-notification-center.is-moved .order-notification-trigger{box-shadow:0 1px 0 rgba(42,37,32,0.119), 0 2px 8px rgba(42,37,32,0.085)}
 :root[data-theme="dark"] .order-notification-center.is-dragging .order-notification-trigger{border-color:#b80c00;box-shadow:0 12px 28px rgba(53,53,53,0.51)}
+:root[data-theme="dark"] .notification-toque select{border:1.5px solid #484035;background:#1b1b1b;color:#d9d9d9}
+:root[data-theme="dark"] .notification-intervalo button{border:1.5px solid #484035;background:#1b1b1b;color:#d9d9d9}
+:root[data-theme="dark"] .notification-intervalo button[aria-checked='true']{border-color:#17130e;background:#17130e;color:#ffffff}
 :root[data-theme="dark"] .storefront-preview-backdrop{background:rgba(35,35,35,0.68)}
 :root[data-theme="dark"] .storefront-preview-dialog{border:1px solid rgba(51,51,51,0.7)}
 :root[data-theme="dark"] .storefront-preview-dialog > header{border-bottom:1px solid #434343;background:#1b1b1b}
@@ -2980,6 +2983,33 @@
 :root[data-theme="dark"] .pdv-heroi-suporte{border-top:1px solid #463f35;color:#c6c6c6}
 :root[data-theme="dark"] .pdv-heroi-suporte a{border:1.5px solid #6b3832;color:#eb7770}
 :root[data-theme="dark"] .pdv-heroi-suporte a:hover{background:#250e0b}
+:root[data-theme="dark"] .pdv-order-detail .pdv-item-foto{background:#171511}
+:root[data-theme="dark"] .gestor-monitor-topo .gestor-sinal i{background:#1a8f4c}
+:root[data-theme="dark"] .gestor-monitor-colunas > section > header b{background:#fcbe14;color:#17130e}
+:root[data-theme="dark"] .gestor-coluna-icone.is-amarelo{background:#61501c;color:#f7a464}
+:root[data-theme="dark"] .gestor-coluna-icone.is-verde{background:#0d1611;color:#9bccaf}
+:root[data-theme="dark"] .gestor-monitor li > button{border:1px solid #484035;background:#1b1b1b;color:#d9d9d9;box-shadow:0 1px 2px rgba(23,19,14,0.085)}
+:root[data-theme="dark"] .gestor-monitor li > button:hover:not(:disabled){border-color:#534d43}
+:root[data-theme="dark"] .gestor-monitor-avatar{background:#17130e;color:#fcbe14}
+:root[data-theme="dark"] .gestor-monitor-avatar.is-proprio{background:#1f0d0b;color:#e6e3df}
+:root[data-theme="dark"] .gestor-monitor-quem small{color:#b3b3b3}
+:root[data-theme="dark"] .gestor-monitor-fim b small{color:#b3b3b3}
+:root[data-theme="dark"] .gestor-hoje-numeros article,:root[data-theme="dark"] .gestor-hoje-baixo article{border:1px solid #484035;background:#1b1b1b;box-shadow:0 1px 2px rgba(23,19,14,0.085)}
+:root[data-theme="dark"] .gestor-hoje-numeros article.is-destaque{border-color:#17130e;background:#17130e;color:#ffffff}
+:root[data-theme="dark"] .gestor-hoje-numeros span{color:#b3b3b3}
+:root[data-theme="dark"] .gestor-hoje-numeros .is-destaque span{color:#d9cfc2}
+:root[data-theme="dark"] .gestor-hoje-numeros .is-destaque strong{color:#fcbe14}
+:root[data-theme="dark"] .gestor-hoje-comp{background:#171511;color:#d9d9d9}
+:root[data-theme="dark"] .gestor-hoje-comp.is-bom{background:#0d1611;color:#9bccaf}
+:root[data-theme="dark"] .gestor-hoje-comp.is-ruim{background:#200d0c;color:#ea7171}
+:root[data-theme="dark"] .is-destaque .gestor-hoje-comp{background:rgba(27,27,27,0.12);color:#ffffff}
+:root[data-theme="dark"] .is-destaque .gestor-hoje-comp.is-bom{background:rgba(61,220,132,0.18);color:#7fe0a8}
+:root[data-theme="dark"] .is-destaque .gestor-hoje-comp.is-ruim{background:rgba(229,57,45,0.25);color:#ffb4a8}
+:root[data-theme="dark"] .gestor-hoje-baixo header small{color:#b3b3b3}
+:root[data-theme="dark"] .gestor-hoje-barra i{background:#474139}
+:root[data-theme="dark"] .gestor-hoje-grafico li.is-hoje .gestor-hoje-barra i{background:#fcbe14}
+:root[data-theme="dark"] .gestor-hoje-grafico li small{color:#b3b3b3}
+:root[data-theme="dark"] .gestor-hoje-cardapio button{border:0;background:#fcbe14;color:#17130e}
 :root[data-theme="dark"] .system-desktop{--p-asfalto:#17130e;--p-asfalto-2:#241e17;--p-papel:#1a1714;--p-branco:#1b1b1b;--p-linha:#474139;--p-texto:#dddddd;--p-apoio:#6b645b;--p-amarelo:#fcbe14;--p-amarelo-escuro:#d9a00a;--p-laranja:#e8571c;--p-vermelho:#c8201a;--p-verde:#23845a;--body:'Inter', 'Manrope', system-ui, sans-serif;--display:'Inter', 'Manrope', system-ui, sans-serif}
 :root[data-theme="dark"] .painel-casca{background:var(--p-papel)}
 :root[data-theme="dark"] .painel-topo{border-bottom:1px solid var(--p-linha);background:var(--p-branco);color:var(--p-texto)}

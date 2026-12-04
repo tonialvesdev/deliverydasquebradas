@@ -467,6 +467,21 @@ export type RedeAoVivo = {
   }[];
 };
 /** Conversa do suporte da rede na Central. */
+/** Monitor de entregadores do gestor (server/routes/redeLoja.ts). */
+export type EntregadorNoMonitor = {
+  pedidoId: string;
+  numero?: number;
+  nome: string;
+  veiculo?: 'moto' | 'carro' | 'bike' | 'pe';
+  etapa: string;
+  grupo: 'chegando' | 'na_rua';
+  naLoja: boolean;
+  cliente?: string;
+  km?: number;
+  minutos?: number;
+  semSinalMin?: number;
+};
+
 export type ContatoDoSite = {
   id: string;
   nome: string;
@@ -901,6 +916,11 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ situacao })
     }),
+  inicioDoDia: () => request<import('../../utils/inicioDoDia').ResumoDoInicio>('/api/storefront/inicio'),
+  sugestaoDePreparo: () =>
+    request<{ suggestion: import('../../utils/linhaDoTempo').PrepSuggestion | null; minSamples: number }>(
+      '/api/storefront/prep-suggestion'
+    ),
   /* ---------- Fale com a gente (site) ---------- */
   enviarContato: (dados: {
     nome: string;
@@ -1418,6 +1438,7 @@ export const api = {
     }),
   /** Entregador da rede para um pedido: situação da chamada, chamar e desistir. */
   redeDoPedido: (orderId: string) => request<ChamadaDaRede>(`/api/rede-loja/pedidos/${encodeURIComponent(orderId)}`),
+  monitorDeEntregadores: () => request<{ entregadores: EntregadorNoMonitor[] }>('/api/rede-loja/monitor'),
   redeAutomatica: () => request<{ automatico: boolean }>('/api/rede-loja/automatico'),
   mudarRedeAutomatica: (automatico: boolean) =>
     request<{ automatico: boolean }>('/api/rede-loja/automatico', {

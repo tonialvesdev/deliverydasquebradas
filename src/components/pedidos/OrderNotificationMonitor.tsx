@@ -23,7 +23,25 @@ type OrderAlert = {
   createdAt: string;
   viewedAt?: string;
 };
-type NotificationSettings = { volume: number; repeat: boolean; mutedUntil: number };
+type NotificationSettings = {
+  volume: number;
+  repeat: boolean;
+  mutedUntil: number;
+  /** Toque do pedido novo (TOQUES). Ausente: o toque de sempre. */
+  toque?: string;
+  /** Repetição, em segundos, enquanto houver pedido sem ver. */
+  intervalo?: number;
+};
+
+/** Toques que a loja escolhe para o pedido novo (arquivos em public/). */
+const TOQUES: { id: string; nome: string; arquivo: string }[] = [
+  { id: 'padrao', nome: 'Alerta (padrão)', arquivo: '/notification_o14egLP.mp3' },
+  { id: 'campainha', nome: 'Campainha', arquivo: '/sons/oferta.wav' },
+  { id: 'moedas', nome: 'Moedas', arquivo: '/sons/moedas.wav' },
+  { id: 'suave', nome: 'Suave', arquivo: '/sons/mensagem.wav' }
+];
+const INTERVALOS = [15, 25, 45, 60];
+const arquivoDoToque = (id?: string) => (TOQUES.find((toque) => toque.id === id) ?? TOQUES[0]!).arquivo;
 
 export function notifyOrderReceived(detail: OrderReceivedDetail = {}) {
   window.dispatchEvent(new CustomEvent<OrderReceivedDetail>(ORDER_RECEIVED_EVENT, { detail }));
@@ -183,7 +201,12 @@ export function OrderNotificationMonitor({
 
   useEffect(() => {
     settingsRef.current = settings;
-    if (audioRef.current) audioRef.current.volume = settings.volume;
+    if (audioRef.current) {
+      audioRef.current.volume = settings.volume;
+      // Trocou o toque: o mesmo elemento passa a tocar o arquivo novo (continua liberado pelo navegador).
+      const arquivo = arquivoDoToque(settings.toque);
+      if (!audioRef.current.src.endsWith(arquivo)) audioRef.current.src = arquivo;
+    }
     try {
       window.localStorage.setItem(settingsStorageKey(businessId), JSON.stringify(settings));
     } catch {
@@ -197,7 +220,7 @@ export function OrderNotificationMonitor({
   }, []);
 
   useEffect(() => {
-    const audio = new Audio('/notification_o14egLP.mp3');
+    const audio = new Audio(arquivoDoToque(settingsRef.current.toque));
     audio.preload = 'auto';
     audio.volume = settingsRef.current.volume;
     audioRef.current = audio;
@@ -248,9 +271,9 @@ export function OrderNotificationMonitor({
 
   useEffect(() => {
     if (!settings.repeat || !unread.length || muted) return;
-    const timer = window.setInterval(() => playNotification(), 25_000);
+    const timer = window.setInterval(() => playNotification(), (settings.intervalo ?? 25) * 1000);
     return () => window.clearInterval(timer);
-  }, [muted, playNotification, settings.repeat, unread.length]);
+  }, [muted, playNotification, settings.repeat, settings.intervalo, unread.length]);
 
   // Pedidos e mensagens chegam pelo feed compartilhado (o mesmo do PDV): nenhuma consulta própria.
   const feed = useLiveFeed();
@@ -403,6 +426,26 @@ export function OrderNotificationMonitor({
                 }
               />
             </label>
+            <label className="notification-toque">
+              <span>
+                <strong>Toque do pedido novo</strong>
+              </span>
+              <select
+                value={settings.toque ?? 'padrao'}
+                onChange={(event) => {
+                  const toque = event.target.value;
+                  setSettings((current) => ({ ...current, toque }));
+                  // Toca na hora para a pessoa ouvir o que escolheu.
+                  window.setTimeout(() => playNotification(true), 60);
+                }}
+              >
+                {TOQUES.map((toque) => (
+                  <option key={toque.id} value={toque.id}>
+                    {toque.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
             <div className="notification-control-actions">
               <button type="button" onClick={() => playNotification(true)}>
                 <span aria-hidden="true">
@@ -423,7 +466,7 @@ export function OrderNotificationMonitor({
             <label className="notification-repeat">
               <span>
                 <strong>Repetir até visualizar</strong>
-                <small>A cada 25 segundos</small>
+                <small>A cada {settings.intervalo ?? 25} segundos</small>
               </span>
               <input
                 type="checkbox"
@@ -431,6 +474,21 @@ export function OrderNotificationMonitor({
                 onChange={(event) => setSettings((current) => ({ ...current, repeat: event.target.checked }))}
               />
             </label>
+            {settings.repeat && (
+              <div className="notification-intervalo" role="radiogroup" aria-label="Repetir a cada">
+                {INTERVALOS.map((segundos) => (
+                  <button
+                    key={segundos}
+                    type="button"
+                    role="radio"
+                    aria-checked={(settings.intervalo ?? 25) === segundos}
+                    onClick={() => setSettings((current) => ({ ...current, intervalo: segundos }))}
+                  >
+                    {segundos}s
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="order-notification-list">

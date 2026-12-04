@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { appendStatusStep, orderTimeline, preparationTook, suggestPrepTimes, type StatusStep } from './linhaDoTempo';
+import {
+  appendStatusStep,
+  mergePrepSuggestion,
+  orderTimeline,
+  prepSuggestionDiffers,
+  preparationTook,
+  suggestPrepTimes,
+  type StatusStep
+} from './linhaDoTempo';
 
 const at = (hhmm: string) => `2026-12-01T${hhmm}:00.000Z`;
 
@@ -163,5 +171,24 @@ describe('tempo de preparo sugerido', () => {
     expect(
       suggestPrepTimes([old, forgotten, cancelled, ...Array(4).fill(order('pickup', 12))], current, now)
     ).toBeNull();
+  });
+});
+
+describe('sugestão do servidor', () => {
+  const atual = { counterMin: 20, counterMax: 40, deliveryMin: 30, deliveryMax: 90 };
+  it('mantém o tempo atual do grupo sem pedidos suficientes', () => {
+    const vinda = { counterMin: 0, counterMax: 0, deliveryMin: 45, deliveryMax: 60, samples: { counter: 2, delivery: 12 } };
+    expect(mergePrepSuggestion(vinda, atual)).toEqual({
+      counterMin: 20,
+      counterMax: 40,
+      deliveryMin: 45,
+      deliveryMax: 60,
+      samples: { counter: 2, delivery: 12 }
+    });
+  });
+  it('avisa só quando algum tempo se afasta 10 minutos ou mais', () => {
+    const perto = { ...atual, deliveryMin: 35, samples: { counter: 9, delivery: 9 } };
+    expect(prepSuggestionDiffers(perto, atual)).toBe(false);
+    expect(prepSuggestionDiffers({ ...perto, deliveryMax: 60 }, atual)).toBe(true);
   });
 });

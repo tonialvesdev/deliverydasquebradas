@@ -478,3 +478,39 @@
     max-height: calc(100dvh - 72px);
   }
 }
+
+/* Toque do pedido novo e intervalo da repetição (padrão do gestor: pílulas, a escolhida em preto). */
+.notification-toque {
+  display: grid;
+  gap: 6px;
+}
+.notification-toque select {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid #efe9e1;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+.notification-intervalo {
+  display: flex;
+  gap: 6px;
+}
+.notification-intervalo button {
+  flex: 1;
+  min-height: 36px;
+  border: 1.5px solid #efe9e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.notification-intervalo button[aria-checked='true'] {
+  border-color: #17130e;
+  background: #17130e;
+  color: #ffffff;
+}

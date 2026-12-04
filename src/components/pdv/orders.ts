@@ -184,6 +184,7 @@ export function storefrontOrder(order: StorefrontOrder, prepTimes: PrepTimes, cu
     customer: order.customerName,
     // O servidor grava em cada pedido quantos o cliente já fez na loja; o número da tela é a reserva.
     customerOrders: order.customerOrderCount ?? customerOrders,
+    ...(order.customerSince ? { customerSince: order.customerSince } : {}),
     phone: order.customerPhone || ifoodPhone(order) || 'Telefone não informado',
     address,
     complement: order.address?.complement || undefined,
