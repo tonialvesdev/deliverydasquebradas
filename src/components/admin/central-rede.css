@@ -497,3 +497,21 @@
   --danger-soft: #3a1714;
   color: var(--text);
 }
+.rede-doc-validade {
+  display: grid;
+  gap: 4px;
+}
+.rede-doc-validade small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.rede-doc-validade input {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1.5px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}

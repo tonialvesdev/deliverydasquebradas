@@ -7,8 +7,12 @@ import {
   normalizarBairros,
   oQueFalta,
   placaValida,
+  documentosVencendo,
+  pixNoProprioCpf,
   podeEditar,
+  podeRenovar,
   problemaDaAcao,
+  temDocumentoVencido,
   telefoneValido,
   VERSAO_TERMO,
   type EntregadorRede
@@ -32,6 +36,8 @@ const base = (mudancas: Partial<EntregadorRede> = {}): EntregadorRede => ({
   termo: { versao: VERSAO_TERMO, aceitoEm: '2026-12-02T10:00:00Z' },
   documentos: [
     { tipo: 'cnh', arquivo: 'a', enviadoEm: '2026-12-02T10:00:00Z', situacao: 'enviado' },
+    { tipo: 'crlv', arquivo: 'd', enviadoEm: '2026-12-02T10:00:00Z', situacao: 'enviado' },
+    { tipo: 'antecedentes', arquivo: 'e', enviadoEm: '2026-12-02T10:00:00Z', situacao: 'enviado' },
     { tipo: 'selfie', arquivo: 'b', enviadoEm: '2026-12-02T10:00:00Z', situacao: 'enviado' }
   ],
   situacao: 'rascunho',
@@ -79,11 +85,11 @@ describe('regras do cadastro do entregador da rede', () => {
     expect(chavePixValida('aleatoria', 'qualquer')).toBeNull();
   });
 
-  it('documentos por veículo: CNH para moto e carro; documento com foto para bicicleta e a pé', () => {
-    expect(documentosExigidos('moto')).toEqual(['cnh', 'selfie']);
-    expect(documentosExigidos('carro')).toEqual(['cnh', 'selfie']);
-    expect(documentosExigidos('bike')).toEqual(['documento_foto', 'selfie']);
-    expect(documentosExigidos('pe')).toEqual(['documento_foto', 'selfie']);
+  it('documentos por veículo: CNH e CRLV para moto e carro; documento com foto para bicicleta e a pé; antecedentes para todos', () => {
+    expect(documentosExigidos('moto')).toEqual(['cnh', 'crlv', 'antecedentes', 'selfie']);
+    expect(documentosExigidos('carro')).toEqual(['cnh', 'crlv', 'antecedentes', 'selfie']);
+    expect(documentosExigidos('bike')).toEqual(['documento_foto', 'antecedentes', 'selfie']);
+    expect(documentosExigidos('pe')).toEqual(['documento_foto', 'antecedentes', 'selfie']);
     expect(documentosExigidos(undefined)).toEqual([]);
   });
 
@@ -118,6 +124,8 @@ describe('regras do cadastro do entregador da rede', () => {
       'atuacao',
       'documentos',
       'documentos',
+      'documentos',
+      'documentos',
       'pix',
       'termo'
     ]);
@@ -130,6 +138,7 @@ describe('regras do cadastro do entregador da rede', () => {
       cnhEar: false,
       documentos: [
         { tipo: 'documento_foto', arquivo: 'a', enviadoEm: '', situacao: 'enviado' },
+        { tipo: 'antecedentes', arquivo: 'e', enviadoEm: '', situacao: 'enviado' },
         { tipo: 'selfie', arquivo: 'b', enviadoEm: '', situacao: 'enviado' }
       ]
     });
@@ -140,6 +149,8 @@ describe('regras do cadastro do entregador da rede', () => {
     const reprovado = base({
       documentos: [
         { tipo: 'cnh', arquivo: 'a', enviadoEm: '', situacao: 'reprovado', motivo: 'Ilegível' },
+        { tipo: 'crlv', arquivo: 'd', enviadoEm: '', situacao: 'aprovado' },
+        { tipo: 'antecedentes', arquivo: 'e', enviadoEm: '', situacao: 'aprovado' },
         { tipo: 'selfie', arquivo: 'b', enviadoEm: '', situacao: 'aprovado' }
       ]
     });
@@ -186,5 +197,42 @@ describe('regras do cadastro do entregador da rede', () => {
     expect(problemaDaAcao(base({ situacao: 'suspenso' }), 'reativar')).toBeNull();
     expect(problemaDaAcao(emAnalise, 'pedir_correcao', '')).toMatch(/motivo/);
     expect(problemaDaAcao(emAnalise, 'pedir_correcao', 'A selfie está escura')).toBeNull();
+  });
+});
+
+describe('documentos que vencem, Pix e renovação', () => {
+  const aprovado = (validoAte: string) =>
+    base({
+      situacao: 'aprovado',
+      documentos: [
+        { tipo: 'cnh', arquivo: 'a', enviadoEm: '', situacao: 'aprovado', validoAte },
+        { tipo: 'crlv', arquivo: 'd', enviadoEm: '', situacao: 'aprovado', validoAte: '2027-12-31' },
+        { tipo: 'antecedentes', arquivo: 'e', enviadoEm: '', situacao: 'aprovado', validoAte: '2027-06-30' },
+        { tipo: 'selfie', arquivo: 'b', enviadoEm: '', situacao: 'aprovado' }
+      ]
+    });
+
+  it('avisa 15 dias antes e bloqueia depois de vencer; o novo só vale depois de aprovado', () => {
+    expect(documentosVencendo(aprovado('2026-12-15'), '2026-12-04')).toEqual([
+      { tipo: 'cnh', validoAte: '2026-12-15', situacao: 'vencendo' }
+    ]);
+    expect(temDocumentoVencido(aprovado('2026-12-15'), '2026-12-04')).toBe(false);
+    const vencido = aprovado('2026-12-01');
+    expect(temDocumentoVencido(vencido, '2026-12-04')).toBe(true);
+    const reenviado = {
+      ...vencido,
+      documentos: [...vencido.documentos, { tipo: 'cnh' as const, arquivo: 'n', enviadoEm: '', situacao: 'enviado' as const }]
+    };
+    expect(temDocumentoVencido(reenviado, '2026-12-04')).toBe(true);
+    expect(podeRenovar(reenviado, 'cnh')).toBe(true);
+    expect(podeRenovar(reenviado, 'selfie')).toBe(false);
+  });
+
+  it('a chave Pix precisa ser o CPF do próprio entregador', () => {
+    expect(pixNoProprioCpf(base())).toBe(true);
+    expect(pixNoProprioCpf(base({ pix: { tipo: 'telefone', chave: '21988887777' } }))).toBe(false);
+    expect(oQueFalta(base({ pix: { tipo: 'cpf', chave: '11144477735' } }))).toEqual([
+      { etapa: 'pix', texto: expect.stringContaining('seu CPF') }
+    ]);
   });
 });

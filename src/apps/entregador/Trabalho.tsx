@@ -18,6 +18,7 @@ import {
   type Situacao,
   type Trabalho
 } from './api';
+import { documentosVencendo, type VencimentoDoDocumento } from '../../utils/redeEntregadores';
 import './trabalho.css';
 import { fotoParaEnvio } from './foto';
 import { eNoite, type Clima, type PreferenciaDeTema } from '../../utils/climaDoEntregador';
@@ -236,6 +237,12 @@ function Icone({ nome }: { nome: 'inicio' | 'ganhos' | 'corridas' | 'conta' }) {
   );
 }
 
+const NOME_CURTO_DOC: Partial<Record<VencimentoDoDocumento['tipo'], string>> = {
+  cnh: 'CNH',
+  crlv: 'Documento do veículo',
+  antecedentes: 'Antecedentes'
+};
+
 const iniciais = (nome: string) =>
   nome
     .split(/\s+/)
@@ -252,12 +259,15 @@ function Farol({
   nome,
   equipe,
   trabalho,
-  posicao
+  posicao,
+  vencimentos = []
 }: {
   nome: string;
   equipe?: boolean;
   trabalho: Trabalho | null;
   posicao: EstadoDaPosicao;
+  /** CNH, documento do veículo ou antecedentes vencendo (15 dias) ou vencidos. */
+  vencimentos?: VencimentoDoDocumento[];
 }) {
   const online = Boolean(trabalho?.online);
   const entrega = trabalho?.entrega;
@@ -275,6 +285,14 @@ function Farol({
     sinais.push({ texto: 'Sem localização', tom: 'vermelho' });
   if (naoLidas > 0)
     sinais.push({ texto: naoLidas === 1 ? '1 mensagem nova' : `${naoLidas} mensagens novas`, tom: 'amarelo' });
+  for (const item of vencimentos)
+    sinais.push({
+      texto:
+        item.situacao === 'vencido'
+          ? `${NOME_CURTO_DOC[item.tipo]} vencido: troque em Conta`
+          : `${NOME_CURTO_DOC[item.tipo]} vence ${item.validoAte.split('-').reverse().slice(0, 2).join('/')}`,
+      tom: item.situacao === 'vencido' ? 'vermelho' : 'amarelo'
+    });
   if (equipe) sinais.push({ texto: 'Conta da equipe', tom: 'neutro' });
   return (
     <header className="trb-farol">
@@ -1223,6 +1241,7 @@ export function AppDeTrabalho({ situacao, conta }: { situacao: Situacao; conta: 
   return (
     <main className="ent-tela trb-tela">
       <Farol
+        vencimentos={documentosVencendo(situacao.entregador, new Date().toISOString().slice(0, 10))}
         nome={situacao.entregador.nome}
         equipe={Boolean(situacao.entregador.contaGestor)}
         trabalho={trabalho}

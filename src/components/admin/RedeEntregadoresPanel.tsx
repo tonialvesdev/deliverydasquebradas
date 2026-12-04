@@ -6,6 +6,7 @@ import {
   idade,
   NOME_ACAO,
   NOME_DIA,
+  DOCUMENTOS_COM_VALIDADE,
   NOME_DOCUMENTO,
   NOME_SITUACAO,
   NOME_TURNO,
@@ -53,10 +54,12 @@ function Documento({
   const [reprovando, setReprovando] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [erro, setErro] = useState('');
+  const [validoAte, setValidoAte] = useState('');
   useEffect(() => {
     setUrl('');
     setReprovando(false);
     setMotivo('');
+    setValidoAte('');
   }, [documento?.arquivo]);
   if (!documento)
     return (
@@ -75,10 +78,16 @@ function Documento({
       setErro(mensagem(falha));
     }
   };
+  const comValidade = DOCUMENTOS_COM_VALIDADE.includes(tipo);
+  // Aprovado: a Central confere só a renovação de um documento que vence.
+  const liberado =
+    podeConferir && (entregador.situacao === 'em_analise' || (comValidade && documento.situacao === 'enviado'));
   const conferir = async (situacao: 'aprovado' | 'reprovado') => {
     setErro('');
+    if (situacao === 'aprovado' && comValidade && !validoAte)
+      return setErro('Informe até quando o documento vale (está no próprio documento).');
     try {
-      await api.redeConferirDocumento(entregador.id, documento.arquivo, situacao, motivo);
+      await api.redeConferirDocumento(entregador.id, documento.arquivo, situacao, motivo, validoAte || undefined);
       aoMudar();
     } catch (falha) {
       setErro(mensagem(falha));
@@ -105,9 +114,19 @@ function Documento({
             <small>EAR declarada: {entregador.cnhEar ? 'sim' : 'não'}</small>
           )}
           {documento.situacao === 'reprovado' && <small className="is-erro">Reprovado: {documento.motivo}</small>}
-          {documento.situacao === 'aprovado' && <small className="is-ok">Conferido</small>}
+          {documento.situacao === 'aprovado' && (
+            <small className="is-ok">
+              Conferido{documento.validoAte ? ` · vale até ${documento.validoAte.split('-').reverse().join('/')}` : ''}
+            </small>
+          )}
         </span>
-        {podeConferir && !reprovando && (
+        {liberado && !reprovando && comValidade && documento.situacao !== 'aprovado' && (
+          <label className="rede-doc-validade">
+            <small>Vale até</small>
+            <input type="date" value={validoAte} onChange={(e) => setValidoAte(e.target.value)} />
+          </label>
+        )}
+        {liberado && !reprovando && (
           <span className="rede-doc-acoes">
             <button
               type="button"
@@ -328,7 +347,7 @@ function Detalhe({ id, aoMudarFila }: { id: string; aoMudarFila: () => void }) {
               key={tipo}
               entregador={entregador}
               tipo={tipo}
-              podeConferir={entregador.situacao === 'em_analise'}
+              podeConferir={entregador.situacao === 'em_analise' || entregador.situacao === 'aprovado'}
               aoMudar={carregar}
             />
           ))

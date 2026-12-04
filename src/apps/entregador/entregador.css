@@ -875,3 +875,12 @@ select {
   color: var(--pilula-vermelha-texto);
   font-weight: 600;
 }
+.ent-renovar {
+  display: grid;
+  gap: 10px;
+}
+.ent-renovar h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}

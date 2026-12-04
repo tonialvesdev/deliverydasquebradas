@@ -15,6 +15,7 @@ import {
   oQueFalta,
   placaValida,
   podeEditar,
+  podeRenovar,
   telefoneValido,
   VERSAO_TERMO,
   type TipoDocumento,
@@ -28,7 +29,6 @@ import { getSession } from '../auth/session';
 import { findOne, mutateCollection, readCollectionBy } from '../database/repository';
 import {
   apagarDocumento,
-  apagarTodosDocumentos,
   COLECAO_REDE,
   comEvento,
   criarSessaoRede,
@@ -137,9 +137,9 @@ router.post(
     const criado = await mutateCollection<EntregadorGuardado, EntregadorGuardado | { erro: string }>(
       COLECAO_REDE,
       (itens) => {
-        if (itens.some((item) => item.telefone === telefone))
+        if (itens.some((item) => item.telefone === telefone && !item.excluidoEm))
           return { items: itens, result: { erro: 'Já existe um cadastro com este celular. Entre com ele.' } };
-        if (itens.some((item) => item.cpf === cpf))
+        if (itens.some((item) => item.cpf === cpf && !item.excluidoEm))
           return { items: itens, result: { erro: 'Já existe um cadastro com este CPF.' } };
         return { items: [...itens, novo], result: novo };
       }
@@ -317,6 +317,9 @@ function aplicarEtapa(atual: EntregadorGuardado, corpo: Record<string, unknown>,
     const pix = corpo.pix as { tipo?: unknown; chave?: unknown } | null;
     const tipo = pix?.tipo as TipoPix;
     if (!TIPOS_PIX.includes(tipo)) return { erro: 'Escolha o tipo da chave Pix.' };
+    // Decisão do dono (2026-12-04): a chave Pix é o CPF do próprio entregador.
+    if (tipo !== 'cpf')
+      return { erro: 'Use o seu CPF como chave Pix: assim o repasse vai para uma conta no seu nome.' };
     const chave = chavePixValida(tipo, texto(pix?.chave, 120));
     if (!chave) return { erro: 'Chave Pix inválida para o tipo escolhido.' };
     // A conta que recebe tem de ser do próprio entregador: chave CPF só a dele.
@@ -353,7 +356,8 @@ router.post(
     const tipo = req.body?.tipo as TipoDocumento;
     const atual = await entregadorPorId(req.entregadorId!);
     if (!atual) return res.status(401).json({ message: 'Cadastro não encontrado. Entre novamente.' });
-    if (!podeEditar(atual.situacao)) return res.status(400).json({ message: 'Seu cadastro está em análise.' });
+    if (!podeEditar(atual.situacao) && !podeRenovar(atual, tipo))
+      return res.status(400).json({ message: 'Seu cadastro está em análise.' });
     if (!documentosExigidos(atual.veiculo).includes(tipo))
       return res.status(400).json({ message: 'Escolha o veículo antes de enviar os documentos.' });
     const imagem = imagemDoEnvio(req.body?.imagem);
@@ -409,7 +413,11 @@ router.post(
   })
 );
 
-/** Excluir a conta (LGPD): apaga o cadastro e os documentos. Confirma com a senha (ou, no teste, com a conta do gestor). */
+/**
+ * Excluir a conta (LGPD): sai na hora (sem senha, sem celular, fora das ofertas). Pelos prazos de guarda, as fotos dos
+ * documentos ficam 6 meses e nome, CPF e Pix 5 anos (pagamentos), e depois são apagados (limparCadastrosAntigos).
+ * Confirma com a senha (ou, no teste, com a conta do gestor).
+ */
 router.delete(
   '/eu',
   exigirEntregador,
@@ -418,11 +426,26 @@ router.delete(
     if (!atual) return res.status(204).end();
     if (atual.senha && !verifyPassword(String(req.body?.senha ?? ''), atual.senha))
       return res.status(401).json({ message: 'Senha não confere.' });
-    await apagarTodosDocumentos(atual.id);
+    const agora = new Date().toISOString();
     await mutateCollection<EntregadorGuardado, true>(COLECAO_REDE, (itens) => ({
-      items: itens.filter((item) => item.id !== atual.id),
+      items: itens.map((item) =>
+        item.id === atual.id
+          ? {
+              ...item,
+              senha: '',
+              telefone: '',
+              email: undefined,
+              situacao: 'suspenso' as const,
+              motivo: 'Conta excluída pelo entregador.',
+              excluidoEm: agora,
+              atualizadoEm: agora,
+              historico: [...item.historico, { em: agora, por: 'entregador', acao: 'Excluiu a conta' }]
+            }
+          : item
+      ),
       result: true
     }));
+    await mudarPresenca(atual.id, false).catch(() => undefined);
     res.status(204).end();
   })
 );

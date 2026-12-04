@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, 
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { EntregadorRede, EventoRede } from '../../src/utils/redeEntregadores';
+import { GUARDA, type EntregadorRede, type EventoRede } from '../../src/utils/redeEntregadores';
 import { deriveSecretKey } from '../auth/session';
 import { dataDirectoryPath, mutateCollection, readCollection } from '../database/repository';
 import { emailConfigured, sendEmail } from './email';
@@ -201,4 +201,49 @@ export async function avisarEntregador(entregador: EntregadorRede, assunto: stri
   if (!entregador.email || !emailConfigured()) return;
   const html = `<p>Olá, ${entregador.nome.split(' ')[0]}!</p><p>${texto.replace(/</g, '&lt;')}</p><p>Delivery das Quebradas</p>`;
   await sendEmail({ to: entregador.email, subject: assunto, text: texto, html }).catch(() => undefined);
+}
+
+/* ---------- prazos de guarda (decisão do dono, 2026-12-04) ---------- */
+
+const DIA = 86_400_000;
+
+/**
+ * Apaga o que passou do prazo: cadastro reprovado ou abandonado há 90 dias (tudo); conta excluída há 6 meses (fotos
+ * dos documentos) e há 5 anos (o resto: nome, CPF e Pix guardados para os pagamentos).
+ */
+export async function limparCadastrosAntigos(agora = Date.now()) {
+  const lista = await readCollection<EntregadorGuardado>(COLECAO_REDE);
+  const apagar: string[] = [];
+  const semFotos: string[] = [];
+  for (const item of lista) {
+    if (item.excluidoEm) {
+      const idade = agora - Date.parse(item.excluidoEm);
+      if (idade > GUARDA.pagamentosAposSairAnos * 365 * DIA) apagar.push(item.id);
+      else if (idade > GUARDA.fotosAposSairDias * DIA && item.documentos.length) semFotos.push(item.id);
+    } else if (
+      (item.situacao === 'rascunho' || item.situacao === 'recusado' || item.situacao === 'pendente') &&
+      agora - Date.parse(item.atualizadoEm) > GUARDA.abandonadoDias * DIA
+    )
+      apagar.push(item.id);
+  }
+  if (!apagar.length && !semFotos.length) return { apagados: 0, semFotos: 0 };
+  await Promise.all([...apagar, ...semFotos].map((id) => apagarTodosDocumentos(id)));
+  await mutateCollection<EntregadorGuardado, true>(COLECAO_REDE, (itens) => ({
+    items: itens
+      .filter((item) => !apagar.includes(item.id))
+      .map((item) => (semFotos.includes(item.id) ? { ...item, documentos: [] } : item)),
+    result: true
+  }));
+  return { apagados: apagar.length, semFotos: semFotos.length };
+}
+
+let relogioDaGuarda: ReturnType<typeof setInterval> | undefined;
+/** Uma vez ao ligar e depois a cada 12 horas (só no servidor da nuvem). */
+export function iniciarLimpezaDosCadastros() {
+  if (relogioDaGuarda || process.env.DELIVERYDQ_COMPUTADOR_LOCAL === '1') return;
+  if (process.env.VITEST || process.env.NODE_ENV === 'test') return;
+  const rodar = () => void limparCadastrosAntigos().catch(() => undefined);
+  rodar();
+  relogioDaGuarda = setInterval(rodar, 12 * 60 * 60 * 1000);
+  relogioDaGuarda.unref();
 }

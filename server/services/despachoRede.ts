@@ -16,6 +16,7 @@ import {
 } from '../../src/utils/despachoRede';
 import { distanciaKm } from '../../src/utils/coberturaEntrega';
 import { checkinValendo, codigoLido, type CheckinDaLoja } from '../../src/utils/checkinQr';
+import { temDocumentoVencido } from '../../src/utils/redeEntregadores';
 import { findOne, mutateCollection, readCollection, readCollectionBy } from '../database/repository';
 import { changeOrderStatus } from '../routes/storefront';
 import { forgetLocation, LOCATIONS, type CourierLocation } from './couriers';
@@ -109,7 +110,17 @@ async function proximoElegivel(
     const aberta = ofertaAtual(outra);
     if (aberta) ocupados.add(aberta.entregadorId);
   }
-  const lista = elegiveis(entregadores, presencas, ocupados, chamada.loja, chamada.kmEntrega, agora, tentados);
+  // Documento vencido (CNH, documento do veículo, antecedentes): sem ofertas até a Central aprovar o novo.
+  const hoje = new Date(agora).toISOString().slice(0, 10);
+  const lista = elegiveis(
+    entregadores.filter((entregador) => !entregador.excluidoEm && !temDocumentoVencido(entregador, hoje)),
+    presencas,
+    ocupados,
+    chamada.loja,
+    chamada.kmEntrega,
+    agora,
+    tentados
+  );
   if (!pelaRota || lista.length < 2) return lista;
   // Com a rota real ligada, a ordem passa a ser pelo tempo de verdade até a loja (moto e carro; bike e a pé ficam
   // com a estimativa, porque o caminho deles é outro).

@@ -4,6 +4,7 @@ import { ENTRAR_COM_CONTA_DO_GESTOR } from '../../config/recursos';
 import {
   documentoAtual,
   documentosExigidos,
+  documentosVencendo,
   ETAPAS,
   NOME_DIA,
   NOME_DOCUMENTO,
@@ -497,8 +498,11 @@ function EtapaAtuacao({ entregador, registrar }: PropsEtapa & { registrar: (salv
 }
 
 const DICA_DOCUMENTO: Record<TipoDocumento, string> = {
-  cnh: 'A CNH aberta, inteira na foto, sem reflexo. Pode ser a digital (print do app).',
+  cnh: 'A CNH aberta, inteira na foto, sem reflexo, com a observação EAR à vista. Pode ser a digital (print do app).',
+  crlv: 'O documento do veículo (CRLV) do ano, inteiro e legível. Pode ser o digital (print do app).',
   documento_foto: 'RG ou CNH, frente com a foto, inteiro e legível.',
+  antecedentes:
+    'Certidão de antecedentes criminais da Polícia Federal (gratuita, sai na hora no site gov.br). Foto ou print da certidão inteira.',
   selfie: 'Seu rosto e o documento bem visíveis, sem óculos escuros nem boné.'
 };
 
@@ -582,45 +586,20 @@ function EtapaDocumentos(props: PropsEtapa & { registrar: (salvar: Salvar) => vo
   );
 }
 
-const ROTULO_PIX: Record<TipoPix, string> = {
-  cpf: 'CPF',
-  telefone: 'Celular',
-  email: 'E-mail',
-  aleatoria: 'Chave aleatória'
-};
-
 function EtapaPix({ entregador, registrar }: PropsEtapa & { registrar: (salvar: Salvar) => void }) {
-  const [tipo, setTipo] = useState<TipoPix>(entregador.pix?.tipo ?? 'cpf');
-  const [chave, setChave] = useState(entregador.pix?.chave ?? entregador.cpf);
-  registrar(async () => ({ pix: { tipo, chave } }));
+  // A chave é sempre o CPF do próprio entregador: o repasse só vai para uma conta no nome dele.
+  registrar(async () => ({ pix: { tipo: 'cpf' as TipoPix, chave: entregador.cpf } }));
+  const cpf = entregador.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
   return (
     <div className="ent-form">
-      <div className="ent-opcoes" role="radiogroup" aria-label="Tipo da chave Pix">
-        {(Object.keys(ROTULO_PIX) as TipoPix[]).map((item) => (
-          <button
-            key={item}
-            type="button"
-            role="radio"
-            aria-checked={tipo === item}
-            className={tipo === item ? 'is-marcado' : ''}
-            onClick={() => {
-              setTipo(item);
-              setChave(item === 'cpf' ? entregador.cpf : item === 'telefone' ? entregador.telefone : '');
-            }}
-          >
-            {ROTULO_PIX[item]}
-          </button>
-        ))}
-      </div>
       <label className="ent-campo">
-        <span>Chave Pix</span>
-        <input
-          value={chave}
-          onChange={(e) => setChave(e.target.value)}
-          inputMode={tipo === 'email' || tipo === 'aleatoria' ? 'text' : 'numeric'}
-        />
+        <span>Chave Pix (o seu CPF)</span>
+        <input value={cpf} readOnly aria-readonly="true" />
       </label>
-      <p className="ent-dica">A conta precisa estar no seu nome. O pagamento das entregas é semanal, nesta chave.</p>
+      <p className="ent-dica is-destaque">
+        O repasse cai toda quarta-feira na conta com a chave Pix do seu CPF. Se ainda não tem, cadastre o CPF como chave
+        no app do seu banco.
+      </p>
     </div>
   );
 }
@@ -845,10 +824,13 @@ function Painel({ situacao, aoSair }: { situacao: Situacao; aoSair: () => void }
 function MinhaConta({
   situacao,
   aoSair,
+  aoMudar,
   nasAbas = false
 }: {
   situacao: Situacao;
   aoSair: () => void;
+  /** Troca de um documento que vence (só o aprovado, dentro das abas). */
+  aoMudar?: (situacao: Situacao) => void;
   /** Dentro das abas do entregador aprovado: sem topo e sem o botão Voltar (as abas fazem isso). */
   nasAbas?: boolean;
 }) {
@@ -856,6 +838,7 @@ function MinhaConta({
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const { entregador } = situacao;
+  const vencendo = documentosVencendo(entregador, new Date().toISOString().slice(0, 10));
   const excluir = async () => {
     setErro('');
     try {
@@ -890,6 +873,23 @@ function MinhaConta({
           </div>
         )}
       </dl>
+      {nasAbas && aoMudar && vencendo.length > 0 && (
+        <div className="ent-renovar">
+          <h2>Documentos para trocar</h2>
+          <p className="ent-dica is-destaque">
+            Envie a foto do documento novo. Com documento vencido, você não recebe entregas até a equipe conferir.
+          </p>
+          {vencendo.map((item) => (
+            <FotoDoDocumento
+              key={item.tipo}
+              entregador={entregador}
+              tipo={item.tipo}
+              aoMudar={aoMudar}
+              setErro={setErro}
+            />
+          ))}
+        </div>
+      )}
       {nasAbas && (
         <button type="button" className="ent-botao is-secundario trb-sair" onClick={aoSair}>
           Sair do app
@@ -897,7 +897,10 @@ function MinhaConta({
       )}
       <div className="ent-perigo">
         <h2>Excluir minha conta</h2>
-        <p>Apaga o cadastro e as fotos dos documentos. Não dá para desfazer.</p>
+        <p>
+          Você sai na hora e não recebe mais entregas. Pela lei e para os pagamentos, as fotos dos documentos ficam
+          guardadas por 6 meses e nome, CPF e Pix por 5 anos; depois são apagados. Não dá para desfazer.
+        </p>
         {!confirmar ? (
           <button type="button" className="ent-botao is-perigo" onClick={() => setConfirmar(true)}>
             Excluir minha conta
@@ -1002,7 +1005,7 @@ export function App() {
     return (
       <AppDeTrabalho
         situacao={situacao}
-        conta={<MinhaConta situacao={situacao} aoSair={aoSair} nasAbas />}
+        conta={<MinhaConta situacao={situacao} aoSair={aoSair} aoMudar={setSituacao} nasAbas />}
       />
     );
   return (

@@ -995,10 +995,16 @@ export const api = {
       `/api/admin/rede/entregadores/${encodeURIComponent(id)}/documentos/${encodeURIComponent(arquivo)}/link`,
       { method: 'POST', body: '{}' }
     ),
-  redeConferirDocumento: (id: string, arquivo: string, situacao: 'aprovado' | 'reprovado', motivo = '') =>
+  redeConferirDocumento: (
+    id: string,
+    arquivo: string,
+    situacao: 'aprovado' | 'reprovado',
+    motivo = '',
+    validoAte?: string
+  ) =>
     request<{ ok: true }>(
       `/api/admin/rede/entregadores/${encodeURIComponent(id)}/documentos/${encodeURIComponent(arquivo)}`,
-      { method: 'PATCH', body: JSON.stringify({ situacao, motivo }) }
+      { method: 'PATCH', body: JSON.stringify({ situacao, motivo, validoAte }) }
     ),
   redeAcao: (id: string, acao: import('../../utils/redeEntregadores').AcaoCentral, motivo = '') =>
     request<{ situacao: import('../../utils/redeEntregadores').SituacaoRede }>(

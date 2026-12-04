@@ -33,6 +33,7 @@ import chatRoutes from './routes/chat';
 import gestorRoutes from './routes/gestor';
 import { startDataRetentionWorker } from './services/retencaoDados';
 import { startMonthlyResultsWorker } from './services/historicoMensal';
+import { iniciarLimpezaDosCadastros } from './services/redeEntregadores';
 import { startPlanReminderWorker } from './services/lembretesPlano';
 import { startIfoodWorker } from './services/ifood/service';
 import securityRoutes from './routes/security';
@@ -81,6 +82,7 @@ export async function initializeApplication() {
   startDataRetentionWorker();
   // Painel de Assinaturas: guarda de hora em hora o resultado do mês e fecha o mês que acabou (só na nuvem).
   startMonthlyResultsWorker();
+  iniciarLimpezaDosCadastros();
   // Lojista: lembrete de vencimento do teste e do plano, 3 dias antes e no dia (com a cobrança dos planos ligada).
   startPlanReminderWorker();
   // Monitor: anota a cada minuto que está no ar e, depois de uma queda, avisa os administradores (só na nuvem).

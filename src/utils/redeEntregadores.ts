@@ -5,7 +5,7 @@
 
 export type VeiculoRede = 'moto' | 'carro' | 'bike' | 'pe';
 export type SituacaoRede = 'rascunho' | 'em_analise' | 'pendente' | 'aprovado' | 'recusado' | 'suspenso';
-export type TipoDocumento = 'cnh' | 'documento_foto' | 'selfie';
+export type TipoDocumento = 'cnh' | 'crlv' | 'documento_foto' | 'antecedentes' | 'selfie';
 export type SituacaoDocumento = 'enviado' | 'aprovado' | 'reprovado';
 export type Turno = 'manha' | 'tarde' | 'noite' | 'madrugada';
 export type TipoPix = 'cpf' | 'telefone' | 'email' | 'aleatoria';
@@ -18,6 +18,8 @@ export type DocumentoRede = {
   situacao: SituacaoDocumento;
   /** Por que foi reprovado (o entregador vê para enviar de novo). */
   motivo?: string;
+  /** Até quando vale (AAAA-MM-DD), anotado pela Central ao conferir CNH, documento do veículo e antecedentes. */
+  validoAte?: string;
 };
 
 export type EventoRede = { em: string; por: string; acao: string; detalhe?: string };
@@ -59,9 +61,11 @@ export type EntregadorRede = {
    * `ENTRAR_COM_CONTA_DO_GESTOR` quando o sistema estiver pronto.
    */
   contaGestor?: string;
+  /** Excluiu a conta: não entra mais; documentos e dados de pagamento ficam pelos prazos de guarda. */
+  excluidoEm?: string;
 };
 
-export const VERSAO_TERMO = '2026-12-02';
+export const VERSAO_TERMO = '2026-12-04';
 
 export const NOME_VEICULO: Record<VeiculoRede, string> = {
   moto: 'Moto',
@@ -78,9 +82,25 @@ export const NOME_SITUACAO: Record<SituacaoRede, string> = {
   suspenso: 'Suspenso'
 };
 export const NOME_DOCUMENTO: Record<TipoDocumento, string> = {
-  cnh: 'CNH (carteira de motorista)',
+  cnh: 'CNH com a observação EAR',
+  crlv: 'Documento do veículo (CRLV) em dia',
   documento_foto: 'Documento com foto (RG ou CNH)',
+  antecedentes: 'Certidão de antecedentes criminais (Polícia Federal)',
   selfie: 'Selfie segurando o documento'
+};
+
+/** Documentos que vencem: a Central anota a validade ao conferir. */
+export const DOCUMENTOS_COM_VALIDADE: TipoDocumento[] = ['cnh', 'crlv', 'antecedentes'];
+/** Aviso ao entregador quando falta isso (ou menos) para vencer. */
+export const DIAS_DE_AVISO_DO_DOCUMENTO = 15;
+/** Prazos de guarda (decisão do dono, 2026-12-04). */
+export const GUARDA = {
+  /** Cadastro reprovado ou abandonado: apaga tudo depois disso sem mexer. */
+  abandonadoDias: 90,
+  /** Depois de excluir a conta: fotos dos documentos. */
+  fotosAposSairDias: 180,
+  /** Depois de excluir a conta: nome, CPF e Pix (pagamentos e contas). */
+  pagamentosAposSairAnos: 5
 };
 export const NOME_TURNO: Record<Turno, string> = {
   manha: 'Manhã',
@@ -140,11 +160,38 @@ export function chavePixValida(tipo: TipoPix, chave: string) {
 
 const precisaCnh = (veiculo?: VeiculoRede) => veiculo === 'moto' || veiculo === 'carro';
 
-/** Documentos que cada veículo exige: moto e carro mandam a CNH; bicicleta e a pé, um documento com foto. */
+/**
+ * Documentos que cada veículo exige: moto e carro, CNH com EAR e o documento do veículo; bicicleta e a pé, um
+ * documento com foto. Todos: certidão de antecedentes e selfie.
+ */
 export function documentosExigidos(veiculo?: VeiculoRede): TipoDocumento[] {
   if (!veiculo) return [];
-  return precisaCnh(veiculo) ? ['cnh', 'selfie'] : ['documento_foto', 'selfie'];
+  return precisaCnh(veiculo) ? ['cnh', 'crlv', 'antecedentes', 'selfie'] : ['documento_foto', 'antecedentes', 'selfie'];
 }
+
+export type VencimentoDoDocumento = { tipo: TipoDocumento; validoAte: string; situacao: 'vencendo' | 'vencido' };
+
+/** Documentos exigidos que vencem em até 15 dias ou já venceram (hoje = AAAA-MM-DD). */
+export function documentosVencendo(entregador: EntregadorRede, hoje: string): VencimentoDoDocumento[] {
+  const limite = new Date(Date.parse(`${hoje}T12:00:00Z`) + DIAS_DE_AVISO_DO_DOCUMENTO * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const lista: VencimentoDoDocumento[] = [];
+  for (const tipo of documentosExigidos(entregador.veiculo)) {
+    // Vale a validade do último documento aprovado: o novo, ainda sem conferir, não libera.
+    const validoAte = [...entregador.documentos]
+      .reverse()
+      .find((documento) => documento.tipo === tipo && documento.situacao === 'aprovado')?.validoAte;
+    if (!validoAte) continue;
+    if (validoAte < hoje) lista.push({ tipo, validoAte, situacao: 'vencido' });
+    else if (validoAte <= limite) lista.push({ tipo, validoAte, situacao: 'vencendo' });
+  }
+  return lista;
+}
+
+/** Algum documento exigido venceu: o entregador não recebe ofertas até mandar o novo. */
+export const temDocumentoVencido = (entregador: EntregadorRede, hoje: string) =>
+  documentosVencendo(entregador, hoje).some((item) => item.situacao === 'vencido');
 
 /** O documento mais recente de cada tipo (o reenvio substitui o anterior). */
 export const documentoAtual = (entregador: Pick<EntregadorRede, 'documentos'>, tipo: TipoDocumento) =>
@@ -201,12 +248,24 @@ export function oQueFalta(entregador: EntregadorRede): { etapa: Etapa; texto: st
       falta.push({ etapa: 'documentos', texto: `Envie de novo: ${NOME_DOCUMENTO[tipo]}.` });
   }
   if (!entregador.pix) falta.push({ etapa: 'pix', texto: 'Cadastre a chave Pix para receber.' });
+  else if (!pixNoProprioCpf(entregador))
+    falta.push({ etapa: 'pix', texto: 'A chave Pix precisa ser o seu CPF (conta no seu nome).' });
   if (entregador.termo?.versao !== VERSAO_TERMO) falta.push({ etapa: 'termo', texto: 'Leia e aceite o termo.' });
   return falta;
 }
 
+/** A chave Pix é o CPF do próprio entregador: o repasse vai para uma conta no nome dele. */
+export const pixNoProprioCpf = (entregador: Pick<EntregadorRede, 'pix' | 'cpf'>) =>
+  entregador.pix?.tipo === 'cpf' && soDigitos(entregador.pix.chave) === soDigitos(entregador.cpf);
+
 /** O entregador pode mexer no cadastro (antes de enviar, ou para corrigir o que a Central pediu). */
 export const podeEditar = (situacao: SituacaoRede) => situacao === 'rascunho' || situacao === 'pendente';
+
+/** Aprovado pode mandar de novo só o documento que vence (CNH, documento do veículo, antecedentes). */
+export const podeRenovar = (entregador: EntregadorRede, tipo: TipoDocumento) =>
+  entregador.situacao === 'aprovado' &&
+  DOCUMENTOS_COM_VALIDADE.includes(tipo) &&
+  documentosExigidos(entregador.veiculo).includes(tipo);
 
 export type AcaoCentral = 'aprovar' | 'pedir_correcao' | 'recusar' | 'suspender' | 'reativar';
 
@@ -237,6 +296,7 @@ export function problemaDaAcao(entregador: EntregadorRede, acao: AcaoCentral, mo
       (tipo) => documentoAtual(entregador, tipo)?.situacao !== 'aprovado'
     );
     if (faltando.length) return `Confira e aprove antes: ${faltando.map((tipo) => NOME_DOCUMENTO[tipo]).join(', ')}.`;
+    if (!pixNoProprioCpf(entregador)) return 'A chave Pix precisa ser o CPF do próprio entregador.';
   }
   if (acao === 'pedir_correcao') {
     const reprovados = entregador.documentos.filter((documento) => documento.situacao === 'reprovado');

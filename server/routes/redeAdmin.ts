@@ -3,6 +3,7 @@ import {
   chaveDoBairro,
   DESTINO_DA_ACAO,
   NOME_ACAO,
+  DOCUMENTOS_COM_VALIDADE,
   NOME_DOCUMENTO,
   problemaDaAcao,
   type AcaoCentral,
@@ -124,16 +125,25 @@ router.patch(
       return res.status(400).json({ message: 'Escolha se o documento confere ou não.' });
     if (situacao === 'reprovado' && motivo.length < 5)
       return res.status(400).json({ message: 'Diga o que está errado na foto.' });
+    const validoAte = typeof req.body?.validoAte === 'string' ? req.body.validoAte.slice(0, 10) : '';
     const usuario = quem(res);
     const resultado = await mudarEntregador(String(req.params.id), (atual) => {
-      if (atual.situacao !== 'em_analise') return { erro: 'Só dá para conferir documentos de um cadastro em análise.' };
       const indice = atual.documentos.findIndex((item) => item.arquivo === req.params.arquivo);
       if (indice < 0) return { erro: 'Documento não encontrado.' };
+      const tipo = atual.documentos[indice].tipo;
+      // Em análise confere tudo; aprovado, só a renovação de um documento que vence.
+      const renovacao = atual.situacao === 'aprovado' && DOCUMENTOS_COM_VALIDADE.includes(tipo);
+      if (atual.situacao !== 'em_analise' && !renovacao)
+        return { erro: 'Só dá para conferir documentos de um cadastro em análise.' };
+      const comValidade = situacao === 'aprovado' && DOCUMENTOS_COM_VALIDADE.includes(tipo);
+      if (comValidade && !(/^\d{4}-\d{2}-\d{2}$/.test(validoAte) && validoAte > new Date().toISOString().slice(0, 10)))
+        return { erro: 'Informe até quando o documento vale (data futura).' };
       const documentos = [...atual.documentos];
       documentos[indice] = {
         ...documentos[indice],
         situacao,
-        ...(situacao === 'reprovado' ? { motivo } : { motivo: undefined })
+        ...(situacao === 'reprovado' ? { motivo } : { motivo: undefined }),
+        ...(comValidade ? { validoAte } : {})
       };
       return comEvento(
         { ...atual, documentos },

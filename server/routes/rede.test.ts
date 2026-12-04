@@ -146,19 +146,21 @@ describe('entregador da rede', () => {
     expect((await chamar('POST', '/api/rede/eu/documentos', { tipo: 'cnh', imagem: dataUrl(foto) }, rede)).status).toBe(
       200
     );
+    await chamar('POST', '/api/rede/eu/documentos', { tipo: 'crlv', imagem: dataUrl(foto) }, rede);
+    await chamar('POST', '/api/rede/eu/documentos', { tipo: 'antecedentes', imagem: dataUrl(foto) }, rede);
     const comSelfie = await chamar('POST', '/api/rede/eu/documentos', { tipo: 'selfie', imagem: dataUrl(foto) }, rede);
     expect(comSelfie.corpo.falta).toEqual([]);
     const entregadorId = comSelfie.corpo.entregador.id as string;
     const pastaDocs = join(pasta, 'privado', 'rede-documentos', entregadorId);
     const arquivos = readdirSync(pastaDocs);
-    expect(arquivos).toHaveLength(2);
+    expect(arquivos).toHaveLength(4);
     const guardado = readFileSync(join(pastaDocs, arquivos[0]));
     expect(guardado.includes(Buffer.from('GPS-22.9123'))).toBe(false);
     expect(guardado.includes(Buffer.from('JFIF'))).toBe(false);
 
     // Reenviar a CNH troca a foto e apaga a anterior.
     await chamar('POST', '/api/rede/eu/documentos', { tipo: 'cnh', imagem: dataUrl(foto) }, rede);
-    expect(readdirSync(pastaDocs)).toHaveLength(2);
+    expect(readdirSync(pastaDocs)).toHaveLength(4);
 
     const enviado = await chamar('POST', '/api/rede/eu/enviar', undefined, rede);
     expect(enviado.corpo.entregador.situacao).toBe('em_analise');
@@ -202,12 +204,26 @@ describe('entregador da rede', () => {
 
     // Reprova a selfie e pede correção: o entregador volta a poder editar.
     const selfie = ficha.corpo.documentos.find((item: { tipo: string }) => item.tipo === 'selfie');
-    await chamar(
-      'PATCH',
-      `/api/admin/rede/entregadores/${entregadorId}/documentos/${cnh.arquivo}`,
-      { situacao: 'aprovado' },
-      ana
-    );
+    // CNH, documento do veículo e antecedentes: a Central anota até quando valem.
+    expect(
+      (
+        await chamar(
+          'PATCH',
+          `/api/admin/rede/entregadores/${entregadorId}/documentos/${cnh.arquivo}`,
+          { situacao: 'aprovado' },
+          ana
+        )
+      ).status
+    ).toBe(400);
+    for (const tipo of ['cnh', 'crlv', 'antecedentes'])
+      await chamar(
+        'PATCH',
+        `/api/admin/rede/entregadores/${entregadorId}/documentos/${
+          ficha.corpo.documentos.find((item: { tipo: string }) => item.tipo === tipo).arquivo
+        }`,
+        { situacao: 'aprovado', validoAte: '2030-01-31' },
+        ana
+      );
     await chamar(
       'PATCH',
       `/api/admin/rede/entregadores/${entregadorId}/documentos/${selfie.arquivo}`,
@@ -255,9 +271,16 @@ describe('entregador da rede', () => {
     const entrou = await chamar('POST', '/api/rede/entrar', { telefone: '21988887777', senha: CADASTRO.senha });
     expect(entrou.corpo.entregador.situacao).toBe('aprovado');
 
-    // Excluir a conta apaga os documentos.
+    // Excluir a conta: sai na hora (não entra mais); as fotos ficam 6 meses e o resto 5 anos (prazos de guarda).
     expect((await chamar('DELETE', '/api/rede/eu', { senha: CADASTRO.senha }, rede)).status).toBe(204);
+    expect((await chamar('POST', '/api/rede/entrar', { telefone: '21988887777', senha: CADASTRO.senha })).status).toBe(
+      401
+    );
+    expect(readdirSync(pastaDocs)).toHaveLength(4);
+    const { limparCadastrosAntigos } = await import('../services/redeEntregadores');
+    expect(await limparCadastrosAntigos(Date.now() + 181 * 86_400_000)).toEqual({ apagados: 0, semFotos: 1 });
     expect(() => readdirSync(pastaDocs)).toThrow();
+    expect(await limparCadastrosAntigos(Date.now() + 6 * 365 * 86_400_000)).toEqual({ apagados: 1, semFotos: 0 });
   });
 
   it('a sessão da loja não serve como sessão de entregador, e vice-versa', async () => {
