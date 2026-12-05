@@ -55,7 +55,10 @@ if (!existsSync(keystore)) {
 }
 const senha = readFileSync(arquivoSenha, 'utf8').trim();
 const codigo = (existsSync(arquivoVersao) ? Number(readFileSync(arquivoVersao, 'utf8')) : 0) + 1;
-const versao = process.argv[2] || `1.0.${codigo - 1}`;
+// Argumentos: a versão (ex.: 1.0.3) e, se quiser, --obrigatoria (o app fica bloqueado até atualizar).
+const argumentos = process.argv.slice(2);
+const obrigatoria = argumentos.includes('--obrigatoria');
+const versao = argumentos.find((item) => !item.startsWith('--')) || `1.0.${codigo - 1}`;
 
 // Firebase (notificação com o app fechado): o arquivo do projeto fica junto da chave, fora do repositório.
 const googleServices = join(CHAVES, 'cliente-google-services.json');
@@ -102,4 +105,21 @@ const final = join(SAIDA, 'cliente-ddq.apk');
 copyFileSync(join(ANDROID, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk'), final);
 copyFileSync(final, join(SAIDA, `cliente-ddq-${versao}.apk`));
 writeFileSync(arquivoVersao, String(codigo));
-console.log(`\nPronto: ${final} (versão ${versao}, código ${codigo})`);
+
+// Arquivo da versão (publicado em /downloads/cliente/versao.json junto do .apk): o app compara com a versão instalada
+// e mostra "Tem uma versão nova". "minimo" é o código mais antigo que ainda pode ser usado: abaixo dele, o app
+// bloqueia até atualizar. Sem --obrigatoria, o mínimo continua o da última atualização obrigatória.
+const arquivoJson = join(SAIDA, 'cliente-versao.json');
+let minimo = 0;
+try {
+  minimo = Number(JSON.parse(readFileSync(arquivoJson, 'utf8')).minimo) || 0;
+} catch {
+  /* primeira vez */
+}
+if (obrigatoria) minimo = codigo;
+writeFileSync(
+  arquivoJson,
+  JSON.stringify({ versao, codigo, minimo, publicadoEm: new Date().toISOString() }, null, 2) + '\n'
+);
+console.log(`\nPronto: ${final} (versão ${versao}, código ${codigo}${obrigatoria ? ', obrigatória' : ''})`);
+console.log(`Arquivo da versão: ${arquivoJson} (publique junto, em /downloads/cliente/versao.json)`);

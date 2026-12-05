@@ -182,8 +182,10 @@ export function createApp() {
         index: false,
         maxAge: '1h',
         setHeaders: (res, file) => {
-          // O .apk do entregador tem nome fixo (o botão de baixar sempre aponta para ele).
-          if (file.endsWith('.yml') || file.endsWith('.apk')) res.setHeader('Cache-Control', 'no-cache');
+          // Os .apk têm nome fixo (o botão de baixar sempre aponta para eles) e o versao.json de cada app diz qual é
+          // a versão mais nova (o aviso "atualize o app" lê ele): nenhum dos dois pode ficar em cache.
+          if (file.endsWith('.yml') || file.endsWith('.apk') || file.endsWith('.json'))
+            res.setHeader('Cache-Control', 'no-cache');
         }
       })
     );

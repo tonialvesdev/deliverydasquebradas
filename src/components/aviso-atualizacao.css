@@ -1,0 +1,95 @@
+/* Aviso "Tem uma versão nova do app" (apps Android): cartão embaixo, ou tela inteira quando é obrigatória. */
+.aa {
+  position: fixed;
+  z-index: 200;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.aa.is-obrigatoria {
+  top: 0;
+  align-items: center;
+  padding: 20px;
+  background: rgba(23, 19, 14, 0.82);
+  pointer-events: auto;
+}
+.aa-caixa {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  width: min(460px, 100%);
+  padding: 16px;
+  border-radius: 24px;
+  background: #17130e;
+  color: #ffffff;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+}
+.aa-caixa > img {
+  border-radius: 14px;
+}
+.aa-texto strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.aa-texto p {
+  margin: 3px 0 0;
+  color: #c9c0b2;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.aa-principal {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #fcbe14;
+  color: #17130e;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.aa-depois {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: #c9c0b2;
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.aa-antigo {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+}
+.aa-antigo p {
+  margin: 0;
+  color: #e8e1d6;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.aa-antigo code {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #2a251f;
+  color: #fcbe14;
+  font-size: 12.5px;
+  word-break: break-all;
+}
+.aa :focus-visible {
+  outline: 2px solid #fcbe14;
+  outline-offset: 2px;
+}

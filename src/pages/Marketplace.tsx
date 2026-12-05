@@ -33,6 +33,7 @@ import {
 import { Icone, IconeCategoria } from '../components/marketplace/IconesMk';
 import { useIconeDoCliente } from '../hooks/useIconeDoCliente';
 import { EntradaCliente } from '../components/marketplace/EntradaCliente';
+import { AvisoAtualizacao } from '../components/AvisoAtualizacao';
 import { useClienteConta, type ClienteConta } from '../services/contaCliente';
 import {
   Carrossel,
@@ -415,8 +416,13 @@ export function Marketplace() {
     document.title = cliente ? 'Delivery das Quebradas · Peça agora' : 'Entrar · Delivery das Quebradas';
   }, [cliente]);
   // Para pedir é preciso ter conta: sem sessão, a entrada (entrar ou criar conta) vem antes das lojas.
-  if (!cliente) return <EntradaCliente />;
-  return <MarketplaceApp cliente={cliente} />;
+  return (
+    <>
+      {cliente ? <MarketplaceApp cliente={cliente} /> : <EntradaCliente />}
+      {/* Versão nova do .apk (só dentro do app Android). */}
+      <AvisoAtualizacao app="cliente" />
+    </>
+  );
 }
 
 function iniciais(nome: string) {
