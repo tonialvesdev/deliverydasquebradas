@@ -58,15 +58,21 @@ function appsSeparados(): Plugin {
 // __APP_VERSION__: versão que acompanha os registros de erro, para saber em qual versão o problema apareceu.
 export default defineConfig({
   plugins: [react(), offlineServiceWorker(), appsSeparados()],
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    // Pacote de telas dos apps Android (scripts/telas-app.mjs): o app sabe qual versão de telas leva dentro.
+    __TELAS_VERSAO__: JSON.stringify(process.env.DDQ_TELAS_VERSAO ?? '')
+  },
   build: {
     rolldownOptions: {
-      // Três pacotes: o sistema da loja (index), a Central DDQ (equipe) e o app do entregador da rede.
+      // Pacotes: o sistema da loja (index), a Central DDQ (equipe), o app do entregador da rede e o app do cliente.
       // Cada página baixa só o que é dela.
       input: {
         main: 'index.html',
         central: 'central.html',
-        entregador: 'entregador.html'
+        entregador: 'entregador.html',
+        // App do cliente (marketplace, loja e acompanhamento) no pacote de telas do app Android.
+        cliente: 'cliente.html'
       },
       output: {
         // Bibliotecas de terceiros em arquivos próprios: mudam raramente (o navegador reaproveita a cópia entre

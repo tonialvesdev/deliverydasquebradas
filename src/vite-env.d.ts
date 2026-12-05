@@ -2,6 +2,8 @@
 
 /** Versão do package.json, definida pelo Vite (vite.config.ts). */
 declare const __APP_VERSION__: string;
+/** Versão do pacote de telas dentro do app Android (vazio no site). Ver scripts/telas-app.mjs. */
+declare const __TELAS_VERSAO__: string;
 
 interface Window {
   /** Abertura do sistema (index.html): avisa que o painel ou o login está pronto, e a comanda é destacada. */

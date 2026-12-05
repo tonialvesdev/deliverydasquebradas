@@ -27,7 +27,9 @@
     "start:prod": "node dist-server/index.cjs",
     "db:migrar-postgres": "tsx server/database/migrateToPostgres.ts",
     "apk:entregador": "node scripts/apk-entregador.mjs",
-    "apk:cliente": "node scripts/apk-cliente.mjs"
+    "apk:cliente": "node scripts/apk-cliente.mjs",
+    "telas:cliente": "node scripts/telas-app.mjs cliente",
+    "telas:entregador": "node scripts/telas-app.mjs entregador"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.133.0",

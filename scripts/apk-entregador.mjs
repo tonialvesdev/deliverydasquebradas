@@ -72,6 +72,8 @@ Sem ${googleServices}: este .apk NÃO recebe notificação com o app fechado.
 }
 
 if (!existsSync(join(APP, 'node_modules'))) execFileSync('npm', ['ci'], { cwd: APP, stdio: 'inherit', shell: true });
+// As telas vão dentro do .apk: compila e monta app-entregador/www (o mesmo pacote que os apps instalados baixam).
+execFileSync('node', [join('scripts', 'telas-app.mjs'), 'entregador'], { stdio: 'inherit' });
 execFileSync('npx', ['cap', 'sync', 'android'], { cwd: APP, stdio: 'inherit', shell: true });
 
 const gradleApp = join(ANDROID, 'app', 'build.gradle');

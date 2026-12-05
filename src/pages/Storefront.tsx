@@ -63,6 +63,7 @@ import { accepts, PAYMENT_ORDER } from '../utils/formasPagamento';
 import { rememberOrder } from '../utils/marketplace';
 import { ChatPedido } from '../components/chat/ChatPedido';
 import { EntradaCliente } from '../components/marketplace/EntradaCliente';
+import { vibrar } from '../apps/appNativo';
 import { mascaraCelular, useClienteConta } from '../services/contaCliente';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -721,6 +722,7 @@ export function Storefront() {
     const key = lineKey(product.id);
     if (slug) trackMenu(slug, product.id, 'add');
     trackMetaEvent('AddToCart', metaProductData(product, product.price));
+    vibrar();
     flyTo(photo, CART_TARGET);
     setCart((current) =>
       current.some((line) => line.key === key)

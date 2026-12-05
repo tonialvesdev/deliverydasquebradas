@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { noAppNativo, SERVIDOR } from '../apps/appNativo';
 import './aviso-atualizacao.css';
 
 /**
@@ -69,7 +70,7 @@ export function AvisoAtualizacao({ app }: { app: AppDdq }) {
   }, [app]);
 
   if (!aviso) return null;
-  const endereco = `${window.location.origin}${ARQUIVO[app]}`;
+  const endereco = `${noAppNativo ? SERVIDOR : window.location.origin}${ARQUIVO[app]}`;
   const deixarParaDepois = () => {
     try {
       window.localStorage.setItem(chaveDepois(app), JSON.stringify({ codigo: aviso.publicada.codigo, em: Date.now() }));

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Delivery das Quebradas</title>
+    <meta name="theme-color" content="#17130e" />
+    <script>
+      // Aplica o tema salvo (ou o do sistema) antes da primeira pintura, sem piscar.
+      (function () {
+        try {
+          var saved = localStorage.getItem('deliverydq-theme');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" href="/cliente-48.png?v=2" type="image/png" sizes="48x48" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/apps/cliente/main.tsx"></script>
+  </body>
+</html>

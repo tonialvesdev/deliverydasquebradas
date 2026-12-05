@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { noAppNativo, SERVIDOR } from '../appNativo';
 import { NavLink, Route, Routes } from 'react-router-dom';
 import {
   BOTAO_DA_ETAPA,
@@ -118,7 +119,10 @@ function usePosicao(ligado: boolean) {
     }
     if (nativo)
       void nativo
-        .iniciar({ url: `${window.location.origin}/api/rede/trabalho/posicao`, token: tokenDaSessao() })
+        .iniciar({
+          url: `${noAppNativo ? SERVIDOR : window.location.origin}/api/rede/trabalho/posicao`,
+          token: tokenDaSessao()
+        })
         .then(() => {
           nativoAtivo.current = true;
         })
@@ -977,9 +981,7 @@ function Ganhos({ trabalho }: { trabalho: Trabalho | null }) {
           <small>Repasse de quarta, {repasse.quarta.split('-').reverse().slice(0, 2).join('/')}</small>
           <strong>{emReais(repasse.proxima?.liquidoCentavos ?? 0)}</strong>
           <span>
-            {repasse.proxima?.acumula
-              ? 'Abaixo de R$ 10: soma na quarta seguinte.'
-              : 'Cai na chave Pix do seu CPF.'}
+            {repasse.proxima?.acumula ? 'Abaixo de R$ 10: soma na quarta seguinte.' : 'Cai na chave Pix do seu CPF.'}
             {repasse.proxima && repasse.proxima.abatidoCentavos > 0
               ? ` Débito abatido: ${emReais(repasse.proxima.abatidoCentavos)}.`
               : ''}

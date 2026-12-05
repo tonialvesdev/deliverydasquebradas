@@ -72,6 +72,8 @@ Sem ${googleServices}: o app do cliente ainda não avisa pelo celular (avisos do
 }
 
 if (!existsSync(join(APP, 'node_modules'))) execFileSync('npm', ['ci'], { cwd: APP, stdio: 'inherit', shell: true });
+// As telas vão dentro do .apk: compila e monta app-cliente/www (o mesmo pacote que os apps instalados baixam).
+execFileSync('node', [join('scripts', 'telas-app.mjs'), 'cliente'], { stdio: 'inherit' });
 execFileSync('npx', ['cap', 'sync', 'android'], { cwd: APP, stdio: 'inherit', shell: true });
 
 const gradleApp = join(ANDROID, 'app', 'build.gradle');

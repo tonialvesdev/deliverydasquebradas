@@ -62,3 +62,7 @@ app-cliente/android/.gradle/
 app-cliente/android/local.properties
 app-cliente/android/app/google-services.json
 release-apk/
+
+# Pacote de telas dos apps Android (gerado por scripts/telas-app.mjs a cada .apk)
+app-cliente/www/
+app-entregador/www/

@@ -4,8 +4,32 @@
   "webDir": "www",
   "backgroundColor": "#17130e",
   "server": {
-    "url": "https://deliverydasquebradas.maispedidoai.tech/entregador",
-    "allowNavigation": ["deliverydasquebradas.maispedidoai.tech"]
+    "hostname": "app.ddq",
+    "androidScheme": "https"
   },
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 4000,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 200,
+      "backgroundColor": "#17130e",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "backgroundColor": "#17130e",
+      "style": "DARK",
+      "overlaysWebView": false
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "updateUrl": "",
+      "statsUrl": "",
+      "channelUrl": "",
+      "resetWhenUpdate": true,
+      "appReadyTimeout": 15000
+    }
+  }
 }

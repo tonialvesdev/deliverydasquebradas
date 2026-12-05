@@ -1,0 +1,27 @@
+/*
+ * Dentro dos apps Android (classe app-nativo no <html>): sem o jeito de página de navegador. Nada de selecionar texto
+ * com o dedo (menos nos campos), menu de "copiar link" ao segurar, realce azul no toque, zoom de dois dedos, nem a
+ * tela "esticando" no fim da rolagem.
+ */
+html.app-nativo,
+html.app-nativo body {
+  overscroll-behavior: none;
+}
+html.app-nativo body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+html.app-nativo :is(input, textarea, [contenteditable='true'], .selecionavel) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html.app-nativo img {
+  -webkit-user-drag: none;
+}
+/* Campo com letra menor que 16 px faz o Android dar zoom ao tocar. */
+html.app-nativo :is(input, select, textarea) {
+  font-size: max(16px, 1em);
+}

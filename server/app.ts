@@ -107,6 +107,9 @@ export function createApp() {
     .split(',')
     .map((origin) => origin.trim().replace(/\/$/, ''))
     .filter(Boolean);
+  // Os apps Android (cliente e entregador) levam as telas dentro do .apk, servidas em https://app.ddq: dali eles
+  // chamam a API do servidor. A sessão vai no cabeçalho (não em cookie), então liberar esta origem é seguro.
+  if (allowedOrigins.length) allowedOrigins.push('https://app.ddq');
   app.use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined));
   // Caminho absoluto: o Express não entrega arquivos por caminho relativo (ex.: DELIVERYDQ_WEB_DIR=./dist).
   const webDirectory = process.env.DELIVERYDQ_WEB_DIR?.trim()
