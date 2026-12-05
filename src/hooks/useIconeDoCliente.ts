@@ -22,9 +22,9 @@ export function useIconeDoCliente() {
       });
     };
 
-    trocar('link[rel="icon"]', 'icon', '/cliente-48.png');
-    trocar('link[rel="apple-touch-icon"]', 'apple-touch-icon', '/cliente-apple.png');
-    trocar('link[rel="manifest"]', 'manifest', '/cliente.webmanifest');
+    trocar('link[rel="icon"]', 'icon', '/cliente-48.png?v=2');
+    trocar('link[rel="apple-touch-icon"]', 'apple-touch-icon', '/cliente-apple.png?v=2');
+    trocar('link[rel="manifest"]', 'manifest', '/cliente.webmanifest?v=2');
 
     return () => trocas.reverse().forEach((desfazer) => desfazer());
   }, []);

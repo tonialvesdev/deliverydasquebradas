@@ -383,7 +383,7 @@ export function Landing() {
             </div>
             <div className="ld-downloadlinks">
               <a className="ld-downloadlink" href="/downloads/cliente/cliente-ddq.apk" download>
-                <img src="/cliente-96.png" alt="" width={40} height={40} />
+                <img src="/cliente-96.png?v=2" alt="" width={40} height={40} />
                 <span>
                   <b>App do cliente</b>
                   <small>Encontre lojas e faça seus pedidos · Android</small>

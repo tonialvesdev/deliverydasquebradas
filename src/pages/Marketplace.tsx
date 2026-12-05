@@ -393,7 +393,7 @@ export function Marketplace() {
     <div className="mk">
       <header className="mk-top">
         <Link to="/" className="mk-marca" aria-label="Delivery das Quebradas, página inicial">
-          <img className="mk-marca-icone" src="/cliente-192.png" alt="" width={34} height={34} />
+          <img className="mk-marca-icone" src="/cliente-192.png?v=2" alt="" width={34} height={34} />
           <span>
             Delivery <b>das Quebradas</b>
           </span>
