@@ -1536,7 +1536,7 @@
     border-radius: 28px;
     background:
       linear-gradient(90deg, #17130e 0%, #17130e 38%, rgba(23, 19, 14, 0.35) 70%, rgba(23, 19, 14, 0) 100%),
-      url('/cliente-fundo-burger.jpg') right 0 center / 60% auto no-repeat,
+      url('/cliente-fundo-burger-pc.jpg') right 0 center / 60% auto no-repeat,
       #17130e;
     color: #ffffff;
   }

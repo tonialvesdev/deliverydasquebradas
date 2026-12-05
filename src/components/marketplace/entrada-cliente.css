@@ -360,7 +360,7 @@
         rgba(23, 19, 14, 0.2) 55%,
         rgba(23, 19, 14, 0.92) 100%
       ),
-      url('/cliente-fundo-burger.jpg') center 45% / cover no-repeat,
+      url('/cliente-fundo-burger-pc.jpg') center 45% / cover no-repeat,
       var(--ec-black);
   }
   .ec-marca-texto {
