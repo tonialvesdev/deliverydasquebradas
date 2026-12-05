@@ -1,31 +1,49 @@
 /*
- * Entrada do app do cliente (entrar ou criar conta). Mesmos tokens do marketplace: branco, Inter 500–600, preto da
- * marca no topo (celular) ou na coluna da esquerda (PC), botão amarelo com texto preto.
+ * Entrada do app do cliente (esboço 5): foto de hambúrguer no topo (celular) ou na coluna da esquerda (PC), com um
+ * véu escuro para o texto ler bem; formulário com abas e campos em pílula, botão amarelo do DDQ, DM Sans 500–600.
+ * Foto: Eiliv Aceron (Unsplash, licença de uso gratuito).
  */
 .ec {
   --ec-bg: #ffffff;
-  --ec-soft: #f6f5f3;
-  --ec-ink: #1f1f1f;
-  --ec-muted: #6f6f6f;
-  --ec-line: #e6e4e1;
+  --ec-soft: #f6f5f2;
+  --ec-ink: #18160f;
+  --ec-muted: #7c786f;
+  --ec-line: #ecebe6;
   --ec-yellow: #fcbe14;
   --ec-black: #17130e;
   --ec-red: #c8201a;
+  --ec-green: #1b8a4a;
   color: var(--ec-ink);
   font-family:
-    Inter,
+    'DM Sans Variable',
+    'DM Sans',
     system-ui,
     -apple-system,
     'Segoe UI',
     sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 :root[data-theme='dark'] .ec {
-  --ec-bg: #141210;
-  --ec-soft: #1e1b18;
-  --ec-ink: #ece7e1;
-  --ec-muted: #a8a097;
-  --ec-line: #2e2a26;
+  --ec-bg: #12100d;
+  --ec-soft: #1d1a16;
+  --ec-ink: #efe9e1;
+  --ec-muted: #a59d92;
+  --ec-line: #2c2823;
   --ec-red: #ff6a52;
+  --ec-green: #4cc27a;
+}
+.ec *,
+.ec *::before,
+.ec *::after {
+  box-sizing: border-box;
+}
+.ec button,
+.ec input {
+  font: inherit;
+}
+.ec :focus-visible {
+  outline: 2px solid var(--ec-yellow);
+  outline-offset: 2px;
 }
 
 /* ---------- página inteira ---------- */
@@ -36,12 +54,17 @@
   background: var(--ec-black);
 }
 .ec-marca {
+  position: relative;
   display: grid;
+  align-content: space-between;
   gap: 18px;
-  padding: max(18px, env(safe-area-inset-top)) 20px 30px;
-  color: #f3ede4;
-  background: radial-gradient(110% 120% at 100% 0%, rgba(232, 87, 28, 0.42), transparent 55%),
-    radial-gradient(80% 120% at 0% 100%, rgba(252, 190, 20, 0.16), transparent 60%), var(--ec-black);
+  min-height: 300px;
+  padding: max(18px, env(safe-area-inset-top)) 22px 56px;
+  color: #ffffff;
+  background:
+    linear-gradient(180deg, rgba(23, 19, 14, 0.55) 0%, rgba(23, 19, 14, 0.15) 45%, rgba(23, 19, 14, 0.85) 100%),
+    url('/cliente-fundo-burger.jpg') center 42% / cover no-repeat,
+    var(--ec-black);
 }
 .ec-logo {
   display: inline-flex;
@@ -53,20 +76,24 @@
   text-decoration: none;
 }
 .ec-logo img {
-  border-radius: 11px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 .ec-logo b {
+  color: var(--ec-yellow);
   font-weight: 600;
 }
 .ec-marca-titulo {
-  max-width: 22ch;
+  max-width: 18ch;
   margin: 0;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
 }
-.ec-marca ul {
+.ec-marca ul,
+.ec-credito {
   display: none;
 }
 
@@ -74,143 +101,148 @@
   position: relative;
   display: grid;
   align-content: start;
-  gap: 14px;
-  padding: 26px 20px max(28px, env(safe-area-inset-bottom));
-  border-radius: 20px 20px 0 0;
+  gap: 6px;
+  margin-top: -28px;
+  padding: 28px 20px max(28px, env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
   background: var(--ec-bg);
 }
 .ec-painel h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 32px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 .ec-lead {
-  margin: -6px 0 0;
+  margin: 0 0 14px;
   color: var(--ec-muted);
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.5;
 }
 .ec-lead b {
   color: var(--ec-ink);
-  font-weight: 500;
+  font-weight: 600;
 }
-
+.ec-caixa {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--ec-line);
+  border-radius: 24px;
+  background: var(--ec-bg);
+  box-shadow: 0 10px 30px rgba(24, 22, 15, 0.06);
+}
 .ec-abas {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid var(--ec-line);
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--ec-soft);
 }
 .ec-abas button {
-  padding: 11px 0 12px;
+  padding: 10px 0;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--ec-muted);
-  font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 .ec-abas button.on {
+  background: var(--ec-bg);
   color: var(--ec-ink);
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--ec-ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
-.ec-abas button:focus-visible {
-  outline: 2px solid var(--ec-yellow);
-  outline-offset: -2px;
-}
-
-/* O botão do Google vem com o próprio "ou" em cima: aqui o "ou" fica embaixo dele. */
-.ec-google .google-login-divisor {
-  display: none;
-}
-.ec-google .google-login {
-  margin: 0;
-}
-.ec-ou {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  color: var(--ec-muted);
-  font-size: 13px;
-}
-.ec-ou::before,
-.ec-ou::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--ec-line);
-}
-
 .ec-form {
   display: grid;
   gap: 12px;
 }
-.ec-form label {
+.ec-campo {
   display: grid;
   gap: 6px;
 }
-.ec-form label > span {
+.ec-campo > span:first-child {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
-.ec-form input {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1px solid var(--ec-line);
-  border-radius: 10px;
+.ec-campo-caixa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 8px 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
   background: var(--ec-soft);
-  color: var(--ec-ink);
-  font: inherit;
-  font-size: 16px;
-  box-sizing: border-box;
+  color: var(--ec-muted);
 }
-.ec-form input:focus {
+.ec-campo-caixa:focus-within {
   border-color: var(--ec-ink);
-  background: var(--ec-bg);
+}
+.ec-campo-caixa input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--ec-ink);
+  font-size: 16px;
   outline: none;
 }
-.ec-senha {
-  position: relative;
-}
-.ec-senha input {
-  padding-right: 88px;
-}
-.ec-senha button {
-  position: absolute;
-  top: 50%;
-  right: 8px;
+.ec-mostrar {
+  flex: none;
   padding: 6px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
   color: var(--ec-muted);
-  font: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transform: translateY(-50%);
 }
-.ec-erro {
+.ec-esqueci {
+  justify-self: end;
+  margin-top: -4px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--ec-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.ec-esqueci:hover {
+  color: var(--ec-ink);
+}
+.ec-erro,
+.ec-ok {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ec-red) 10%, var(--ec-bg));
-  color: var(--ec-red);
+  padding: 10px 14px;
+  border-radius: 14px;
   font-size: 14px;
   font-weight: 500;
+  line-height: 1.45;
+}
+.ec-erro {
+  background: color-mix(in srgb, var(--ec-red) 10%, var(--ec-bg));
+  color: var(--ec-red);
+}
+.ec-erro a {
+  color: inherit;
+  font-weight: 600;
+}
+.ec-ok {
+  background: color-mix(in srgb, var(--ec-green) 12%, var(--ec-bg));
+  color: var(--ec-green);
 }
 .ec-principal {
-  min-height: 50px;
-  margin-top: 4px;
+  min-height: 52px;
+  margin-top: 2px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--ec-yellow);
   color: #17130e;
-  font: inherit;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -219,25 +251,54 @@
   opacity: 0.6;
   cursor: wait;
 }
-.ec-principal:focus-visible,
-.ec-texto:focus-visible,
-.ec-senha button:focus-visible {
-  outline: 2px solid var(--ec-ink);
-  outline-offset: 2px;
-}
 .ec-texto {
   justify-self: center;
-  padding: 8px;
+  padding: 6px;
   border: 0;
   background: transparent;
   color: var(--ec-muted);
-  font: inherit;
   font-size: 14px;
   text-decoration: underline;
   cursor: pointer;
 }
-.ec-legal {
+.ec-ou {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0;
+  color: var(--ec-muted);
+  font-size: 12.5px;
+}
+.ec-ou::before,
+.ec-ou::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ec-line);
+}
+/* O botão do Google vem com o próprio "ou" em cima: aqui o "ou" fica antes dele. */
+.ec-google .google-login-divisor {
+  display: none;
+}
+.ec-google .google-login {
+  margin: 0;
+}
+.ec-rodape {
+  margin: 0;
+  color: var(--ec-muted);
+  font-size: 13.5px;
+  text-align: center;
+}
+.ec-rodape button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ec-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ec-legal {
+  margin: 10px 4px 0;
   color: var(--ec-muted);
   font-size: 12.5px;
   line-height: 1.5;
@@ -258,54 +319,67 @@
   backdrop-filter: blur(3px);
 }
 .ec-janela .ec-painel {
-  width: min(460px, 100%);
+  width: min(480px, 100%);
   max-height: 94dvh;
+  margin: 0;
   overflow: auto;
-  box-sizing: border-box;
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+}
+.ec-janela .ec-painel h1 {
+  font-size: 26px;
 }
 .ec-fechar {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 16px;
+  right: 16px;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ec-line);
   border-radius: 50%;
-  background: var(--ec-soft);
+  background: var(--ec-bg);
   color: var(--ec-ink);
   cursor: pointer;
 }
 
-/* ---------- PC: marca à esquerda, formulário à direita ---------- */
+/* ---------- PC: foto à esquerda, formulário à direita ---------- */
 @media (min-width: 900px) {
   .ec-pagina {
-    grid-template-columns: minmax(380px, 1fr) minmax(440px, 560px);
+    grid-template-columns: minmax(420px, 1.1fr) minmax(460px, 600px);
     grid-template-rows: none;
   }
   .ec-marca {
-    align-content: space-between;
+    min-height: 100dvh;
     padding: 40px 56px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(23, 19, 14, 0.7) 0%,
+        rgba(23, 19, 14, 0.1) 30%,
+        rgba(23, 19, 14, 0.2) 55%,
+        rgba(23, 19, 14, 0.92) 100%
+      ),
+      url('/cliente-fundo-burger.jpg') center 45% / cover no-repeat,
+      var(--ec-black);
   }
   .ec-marca-texto {
     display: grid;
-    gap: 22px;
-    padding-bottom: 40px;
+    gap: 20px;
+    padding-bottom: 28px;
   }
   .ec-marca-titulo {
-    font-size: 36px;
-    line-height: 1.15;
+    font-size: 40px;
   }
   .ec-marca ul {
     display: grid;
     gap: 12px;
     margin: 0;
     padding: 0;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 15.5px;
     list-style: none;
-    color: rgba(243, 237, 228, 0.78);
-    font-size: 15px;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
   }
   .ec-marca li {
     display: flex;
@@ -314,30 +388,36 @@
   .ec-marca li::before {
     content: '';
     flex: none;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     margin-top: 8px;
     border-radius: 50%;
     background: var(--ec-yellow);
   }
+  .ec-credito {
+    position: absolute;
+    right: 18px;
+    bottom: 12px;
+    display: block;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 11px;
+  }
   .ec-pagina .ec-painel {
     align-content: center;
+    margin: 0;
     padding: 48px 64px;
     border-radius: 0;
   }
   .ec-pagina .ec-painel > * {
     width: 100%;
-    max-width: 400px;
+    max-width: 420px;
     justify-self: center;
-  }
-  .ec-pagina .ec-painel h1 {
-    font-size: 26px;
   }
   .ec-janela {
     align-items: center;
   }
   .ec-janela .ec-painel {
-    padding: 30px 32px;
-    border-radius: 16px;
+    padding: 30px 30px 26px;
+    border-radius: 28px;
   }
 }

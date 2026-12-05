@@ -75,6 +75,12 @@ export const contaCliente = {
     if ('token' in resposta) gravarSessao(resposta);
     return resposta;
   },
+  /** Pede o link para criar uma senha nova (vai por e-mail); devolve a mensagem para mostrar. */
+  esqueciSenha: async (email: string) =>
+    (await chamar<{ message: string }>('POST', '/senha/esqueci', { email })).message,
+  /** Senha nova com o código do link do e-mail: troca e já entra. */
+  novaSenha: async (codigo: string, senha: string) =>
+    gravarSessao(await chamar<Entrada>('POST', '/senha/nova', { codigo, senha })),
   atualizar: async (dados: { nome: string; celular: string }) => {
     const { cliente } = await chamar<{ cliente: ClienteConta }>('PUT', '/eu', dados);
     if (memoria) gravarSessao({ ...memoria, cliente });

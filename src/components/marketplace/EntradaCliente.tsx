@@ -1,18 +1,48 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import '@fontsource-variable/dm-sans';
+import { linkConsultor } from '../../config/empresa';
 import { GoogleLoginButton } from '../auth/GoogleLoginButton';
 import { celularValido, contaCliente, mascaraCelular } from '../../services/contaCliente';
+import { Icone, type IconeNav } from './IconesMk';
 import './entrada-cliente.css';
 
-type Modo = 'entrar' | 'criar';
+type Modo = 'entrar' | 'criar' | 'esqueci' | 'nova';
+
+/** Campo em pílula com ícone à esquerda (e, na senha, o "Mostrar" à direita). */
+function Campo({
+  rotulo,
+  icone,
+  children,
+  fim
+}: {
+  rotulo: string;
+  icone: IconeNav;
+  children: ReactNode;
+  fim?: ReactNode;
+}) {
+  return (
+    <label className="ec-campo">
+      <span>{rotulo}</span>
+      <span className="ec-campo-caixa">
+        <Icone nome={icone} tamanho={18} />
+        {children}
+        {fim}
+      </span>
+    </label>
+  );
+}
 
 /**
- * Entrada do app do cliente: para pedir é preciso ter conta. Cria por e-mail (nome, e-mail, celular e senha) ou
- * pelo Google (aí só falta o celular). No celular ocupa a tela; no PC, a marca à esquerda e o formulário à direita.
+ * Entrada do app do cliente (esboço 5): para pedir é preciso ter conta. Cria por e-mail (nome, e-mail, celular e
+ * senha) ou pelo Google (aí só falta o celular); "Esqueci a senha" manda um link por e-mail e o link (?senha=…)
+ * abre a tela de senha nova. No celular, o hambúrguer fica no topo; no PC, na coluna da esquerda.
  * `emJanela` mostra a mesma coisa por cima da loja (ao continuar o pedido).
  */
 export function EntradaCliente({ emJanela = false, onFechar }: { emJanela?: boolean; onFechar?: () => void }) {
-  const [modo, setModo] = useState<Modo>('entrar');
+  const [params, setParams] = useSearchParams();
+  const codigoDoLink = params.get('senha');
+  const [modo, setModo] = useState<Modo>(codigoDoLink ? 'nova' : 'entrar');
   const [googleId, setGoogleId] = useState<string | null>(null);
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
@@ -20,6 +50,7 @@ export function EntradaCliente({ emJanela = false, onFechar }: { emJanela?: bool
   const [senha, setSenha] = useState('');
   const [verSenha, setVerSenha] = useState(false);
   const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState('');
   const [ocupado, setOcupado] = useState(false);
   /** Conta nova pelo Google: guarda o token e pede só o celular. */
   const [peloGoogle, setPeloGoogle] = useState<{ credential: string; nome: string; email: string } | null>(null);
@@ -33,6 +64,7 @@ export function EntradaCliente({ emJanela = false, onFechar }: { emJanela?: bool
 
   const executar = async (acao: () => Promise<unknown>) => {
     setErro('');
+    setAviso('');
     setOcupado(true);
     try {
       await acao();
@@ -50,6 +82,17 @@ export function EntradaCliente({ emJanela = false, onFechar }: { emJanela?: bool
       return void executar(() => contaCliente.google(peloGoogle.credential, { celular, nome: peloGoogle.nome }));
     }
     if (modo === 'entrar') return void executar(() => contaCliente.entrar(email, senha));
+    if (modo === 'esqueci') return void executar(async () => setAviso(await contaCliente.esqueciSenha(email)));
+    if (modo === 'nova') {
+      if (senha.length < 8) return setErro('A senha precisa ter pelo menos 8 caracteres.');
+      return void executar(async () => {
+        await contaCliente.novaSenha(codigoDoLink ?? '', senha);
+        // Entrou: tira o código do endereço.
+        const next = new URLSearchParams(params);
+        next.delete('senha');
+        setParams(next, { replace: true });
+      });
+    }
     if (nome.trim().length < 2) return setErro('Informe seu nome.');
     if (!celularValido(celular)) return setErro('Informe o celular com DDD, como (11) 91234-5678.');
     if (senha.length < 8) return setErro('A senha precisa ter pelo menos 8 caracteres.');
@@ -65,33 +108,87 @@ export function EntradaCliente({ emJanela = false, onFechar }: { emJanela?: bool
   const trocarModo = (proximo: Modo) => {
     setModo(proximo);
     setErro('');
+    setAviso('');
   };
+
+  const campoSenha = (
+    <Campo
+      rotulo={modo === 'nova' ? 'Senha nova' : 'Senha'}
+      icone="cadeado"
+      fim={
+        <button type="button" className="ec-mostrar" onClick={() => setVerSenha((atual) => !atual)}>
+          {verSenha ? 'Ocultar' : 'Mostrar'}
+        </button>
+      }
+    >
+      <input
+        type={verSenha ? 'text' : 'password'}
+        value={senha}
+        onChange={(event) => setSenha(event.target.value)}
+        autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
+        placeholder={modo === 'entrar' ? '' : 'Pelo menos 8 caracteres'}
+        required
+      />
+    </Campo>
+  );
+  const campoEmail = (
+    <Campo rotulo="E-mail" icone="email">
+      <input
+        type="email"
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        autoComplete="email"
+        inputMode="email"
+        placeholder="voce@exemplo.com"
+        required
+      />
+    </Campo>
+  );
+  const campoCelular = (
+    <Campo rotulo="Celular com DDD" icone="celular">
+      <input
+        value={celular}
+        onChange={(event) => setCelular(mascaraCelular(event.target.value))}
+        autoComplete="tel-national"
+        inputMode="tel"
+        placeholder="(11) 91234-5678"
+        required
+      />
+    </Campo>
+  );
+
+  const titulo = peloGoogle
+    ? 'Falta só o seu celular'
+    : modo === 'esqueci'
+      ? 'Esqueceu a senha?'
+      : modo === 'nova'
+        ? 'Crie uma senha nova'
+        : 'Olá!';
+  const sub = peloGoogle ? (
+    <>
+      Conta do Google <b>{peloGoogle.email}</b>. A loja e o entregador usam o celular para falar com você sobre o
+      pedido.
+    </>
+  ) : modo === 'esqueci' ? (
+    'Mandamos um link para o seu e-mail para criar uma senha nova.'
+  ) : modo === 'nova' ? (
+    'Escolha a senha que vai usar para entrar no app.'
+  ) : (
+    'Entre para pedir das lojas da sua quebrada.'
+  );
 
   const conteudo = (
     <div className="ec-painel">
       {emJanela && onFechar && (
         <button type="button" className="ec-fechar" onClick={onFechar} aria-label="Voltar para a loja">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <Icone nome="fechar" tamanho={20} />
         </button>
       )}
-      {peloGoogle ? (
-        <>
-          <h1 id="ec-titulo">Falta só o seu celular</h1>
-          <p className="ec-lead">
-            Conta do Google <b>{peloGoogle.email}</b>. A loja e o entregador usam o celular para falar com você sobre o
-            pedido.
-          </p>
-        </>
-      ) : (
-        <>
-          <h1 id="ec-titulo">{modo === 'entrar' ? 'Entre para pedir' : 'Crie sua conta'}</h1>
-          <p className="ec-lead">
-            {modo === 'entrar'
-              ? 'Com a conta, seus endereços, favoritos e pedidos ficam guardados.'
-              : 'Leva um minuto. O celular é para a loja e o entregador falarem com você.'}
-          </p>
+      <h1 id="ec-titulo">{titulo}</h1>
+      <p className="ec-lead">{sub}</p>
+
+      <div className="ec-caixa">
+        {!peloGoogle && (modo === 'entrar' || modo === 'criar') && (
           <div className="ec-abas" role="tablist" aria-label="Entrar ou criar conta">
             <button
               type="button"
@@ -112,88 +209,90 @@ export function EntradaCliente({ emJanela = false, onFechar }: { emJanela?: bool
               Criar conta
             </button>
           </div>
-          {googleId && (
+        )}
+
+        <form className="ec-form" onSubmit={enviar} noValidate>
+          {!peloGoogle && modo === 'criar' && (
+            <Campo rotulo="Nome" icone="usuario">
+              <input
+                value={nome}
+                onChange={(event) => setNome(event.target.value)}
+                autoComplete="name"
+                placeholder="Como a loja vai te chamar"
+                maxLength={80}
+                required
+              />
+            </Campo>
+          )}
+          {!peloGoogle && modo !== 'nova' && campoEmail}
+          {(peloGoogle || modo === 'criar') && campoCelular}
+          {!peloGoogle && modo !== 'esqueci' && campoSenha}
+          {!peloGoogle && modo === 'entrar' && (
+            <button type="button" className="ec-esqueci" onClick={() => trocarModo('esqueci')}>
+              Esqueci a senha
+            </button>
+          )}
+          {erro && (
+            <p className="ec-erro" role="alert">
+              {erro}
+              {/Fale com o atendimento/.test(erro) && (
+                <>
+                  {' '}
+                  <a href={linkConsultor('outro')}>Falar agora</a>
+                </>
+              )}
+            </p>
+          )}
+          {aviso && (
+            <p className="ec-ok" role="status">
+              {aviso}
+            </p>
+          )}
+          <button className="ec-principal" type="submit" disabled={ocupado}>
+            {ocupado
+              ? 'Aguarde…'
+              : peloGoogle
+                ? 'Criar minha conta'
+                : modo === 'entrar'
+                  ? 'Entrar'
+                  : modo === 'criar'
+                    ? 'Criar conta'
+                    : modo === 'esqueci'
+                      ? 'Mandar o link'
+                      : 'Salvar e entrar'}
+          </button>
+          {(peloGoogle || modo === 'esqueci' || modo === 'nova') && (
+            <button
+              type="button"
+              className="ec-texto"
+              onClick={() => {
+                setPeloGoogle(null);
+                trocarModo('entrar');
+              }}
+            >
+              Voltar para entrar
+            </button>
+          )}
+        </form>
+
+        {!peloGoogle && googleId && (modo === 'entrar' || modo === 'criar') && (
+          <>
+            <p className="ec-ou">ou continue com</p>
             <div className="ec-google">
               <GoogleLoginButton clientId={googleId} onCredential={comGoogle} disabled={ocupado} />
             </div>
-          )}
-          {googleId && <p className="ec-ou">ou com e-mail</p>}
-        </>
-      )}
+          </>
+        )}
 
-      <form className="ec-form" onSubmit={enviar} noValidate>
-        {!peloGoogle && modo === 'criar' && (
-          <label>
-            <span>Nome</span>
-            <input
-              value={nome}
-              onChange={(event) => setNome(event.target.value)}
-              autoComplete="name"
-              placeholder="Como a loja vai te chamar"
-              maxLength={80}
-              required
-            />
-          </label>
-        )}
-        {!peloGoogle && (
-          <label>
-            <span>E-mail</span>
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
-              inputMode="email"
-              placeholder="voce@exemplo.com"
-              required
-            />
-          </label>
-        )}
-        {(peloGoogle || modo === 'criar') && (
-          <label>
-            <span>Celular com DDD</span>
-            <input
-              value={celular}
-              onChange={(event) => setCelular(mascaraCelular(event.target.value))}
-              autoComplete="tel-national"
-              inputMode="tel"
-              placeholder="(11) 91234-5678"
-              required
-            />
-          </label>
-        )}
-        {!peloGoogle && (
-          <label>
-            <span>Senha</span>
-            <div className="ec-senha">
-              <input
-                type={verSenha ? 'text' : 'password'}
-                value={senha}
-                onChange={(event) => setSenha(event.target.value)}
-                autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
-                placeholder={modo === 'criar' ? 'Pelo menos 8 caracteres' : ''}
-                required
-              />
-              <button type="button" onClick={() => setVerSenha((atual) => !atual)}>
-                {verSenha ? 'Ocultar' : 'Mostrar'}
-              </button>
-            </div>
-          </label>
-        )}
-        {erro && (
-          <p className="ec-erro" role="alert">
-            {erro}
+        {!peloGoogle && modo === 'entrar' && (
+          <p className="ec-rodape">
+            Não tem conta?{' '}
+            <button type="button" onClick={() => trocarModo('criar')}>
+              Criar conta
+            </button>
           </p>
         )}
-        <button className="ec-principal" type="submit" disabled={ocupado}>
-          {ocupado ? 'Aguarde…' : peloGoogle ? 'Criar minha conta' : modo === 'entrar' ? 'Entrar' : 'Criar conta'}
-        </button>
-        {peloGoogle && (
-          <button type="button" className="ec-texto" onClick={() => setPeloGoogle(null)}>
-            Usar outro jeito de entrar
-          </button>
-        )}
-      </form>
+      </div>
       {(modo === 'criar' || peloGoogle) && (
         <p className="ec-legal">
           Ao criar a conta, você concorda com os <Link to="/termos">Termos de uso</Link> e a{' '}
@@ -214,7 +313,7 @@ export function EntradaCliente({ emJanela = false, onFechar }: { emJanela?: bool
     <main className="ec ec-pagina" aria-labelledby="ec-titulo">
       <aside className="ec-marca">
         <Link to="/" className="ec-logo" aria-label="Delivery das Quebradas, página inicial">
-          <img src="/cliente-192.png" alt="" width={44} height={44} />
+          <img src="/cliente-192.png?v=2" alt="" width={48} height={48} />
           <span>
             Delivery <b>das Quebradas</b>
           </span>
@@ -227,6 +326,7 @@ export function EntradaCliente({ emJanela = false, onFechar }: { emJanela?: bool
             <li>Pague no Pix, no cartão ou na entrega</li>
           </ul>
         </div>
+        <small className="ec-credito">Foto: Eiliv Aceron / Unsplash</small>
       </aside>
       {conteudo}
     </main>

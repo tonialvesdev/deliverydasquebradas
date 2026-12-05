@@ -89,6 +89,45 @@ describe('conta do cliente do app', () => {
     expect((await chamar('POST', '/api/cliente/google', { credential: 'a.b.c' })).status).toBe(401);
   });
 
+  it('esqueci a senha: sem e-mail ligado avisa; com e-mail, o link troca a senha uma vez só', async () => {
+    let chamar = await iniciar();
+    expect((await chamar('POST', '/api/cliente/senha/esqueci', { email: 'bia@exemplo.com' })).status).toBe(503);
+
+    await new Promise((resolve) => (servidor ? servidor.close(resolve) : resolve(undefined)));
+    fechar?.();
+    process.env.RESEND_API_KEY = 'chave-de-teste';
+    process.env.EMAIL_FROM = 'DDQ <teste@ddq.test>';
+    const enviados: string[] = [];
+    const fetchOriginal = globalThis.fetch;
+    globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+      if (String(url).includes('api.resend.com')) {
+        enviados.push(String(init?.body));
+        return new Response('{}', { status: 200 });
+      }
+      return fetchOriginal(url, init);
+    }) as typeof fetch;
+    try {
+      chamar = await iniciar();
+      await chamar('POST', '/api/cliente/cadastro', CADASTRO);
+      const semConta = await chamar('POST', '/api/cliente/senha/esqueci', { email: 'ninguem@exemplo.com' });
+      expect(semConta.status).toBe(200);
+      expect(enviados).toHaveLength(0);
+      expect((await chamar('POST', '/api/cliente/senha/esqueci', { email: 'bia@exemplo.com' })).status).toBe(200);
+      expect(enviados).toHaveLength(1);
+      const codigo = decodeURIComponent(enviados[0].match(/senha=([\w%-]+)/)![1]);
+
+      const nova = await chamar('POST', '/api/cliente/senha/nova', { codigo, senha: 'senha-nova-456' });
+      expect(nova.status).toBe(200);
+      expect(nova.corpo.cliente.email).toBe('bia@exemplo.com');
+      expect((await chamar('POST', '/api/cliente/senha/nova', { codigo, senha: 'outra-senha-789' })).status).toBe(400);
+      expect(
+        (await chamar('POST', '/api/cliente/entrar', { email: 'bia@exemplo.com', senha: 'senha-nova-456' })).status
+      ).toBe(200);
+    } finally {
+      globalThis.fetch = fetchOriginal;
+    }
+  });
+
   it('a localização fica liberada para o próprio site', async () => {
     const chamar = await iniciar();
     const resposta = await chamar('GET', '/api/cliente/opcoes');

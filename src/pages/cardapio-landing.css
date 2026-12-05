@@ -1,22 +1,24 @@
 /*
- * Loja, sacola, finalização e acompanhamento no visual do app do cliente (esboço 3, 2026-12): fundo branco, Inter
- * em pesos 500 a 600, capa com o cartão da loja por cima, faixa com o status e os tempos, categorias em abas com
- * traço, cardápio em lista (texto à esquerda, foto à direita) no celular e em cartões no PC, sacola preta.
+ * Loja, sacola, finalização e acompanhamento no visual do app do cliente (esboço 5 aprovado, 2026-12): topo com
+ * voltar e o nome da loja numa pílula, categorias em abas com a pílula amarela, produtos em cartões com foto (duas
+ * colunas no celular), sacola com foto de cada item, botões em pílula e DM Sans 500–600.
  * Vem depois de storefront.css. Fica fora do gerador do modo noite: o noite é feito aqui, pelos tokens.
  * O prefixo :root:root vence as regras do storefront.css e do tema noturno gerado.
  */
 :root:root :is(.storefront-shell, .storefront-tracking) {
   --cl-paper: #ffffff;
-  --cl-soft: #f6f5f3;
+  --cl-soft: #f6f5f2;
   --cl-card: #ffffff;
-  --cl-ink: #1f1f1f;
-  --cl-muted: #6f6f6f;
-  --cl-faint: #a3a3a3;
-  --cl-line: #ebebeb;
+  --cl-ink: #18160f;
+  --cl-muted: #7c786f;
+  --cl-faint: #a8a49b;
+  --cl-line: #ecebe6;
   --cl-yellow: #fcbe14;
+  --cl-yellow-soft: #fff4d1;
   --cl-black: #17130e;
   --cl-green: #1b8a4a;
-  --cl-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --cl-green-soft: #e6f4ec;
+  --cl-red: #d6332a;
   --storefront-ink: var(--cl-ink);
   --storefront-muted: var(--cl-muted);
   --storefront-line: var(--cl-line);
@@ -24,164 +26,162 @@
   background: var(--cl-paper);
   color: var(--cl-ink);
   font-family:
-    Inter,
+    'DM Sans Variable',
+    'DM Sans',
     system-ui,
     -apple-system,
     'Segoe UI',
     sans-serif;
   font-weight: 400;
+  -webkit-font-smoothing: antialiased;
 }
 :root:root[data-theme='dark'] :is(.storefront-shell, .storefront-tracking) {
-  --cl-paper: #141210;
-  --cl-soft: #1e1b18;
-  --cl-card: #1b1815;
-  --cl-ink: #ece7e1;
-  --cl-muted: #a8a097;
-  --cl-faint: #7a736b;
-  --cl-line: #2e2a26;
+  --cl-paper: #12100d;
+  --cl-soft: #1d1a16;
+  --cl-card: #1a1714;
+  --cl-ink: #efe9e1;
+  --cl-muted: #a59d92;
+  --cl-faint: #776f65;
+  --cl-line: #2c2823;
+  --cl-yellow-soft: #2b2414;
   --cl-green: #4cc27a;
-  --cl-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  --cl-green-soft: #16291d;
+  --cl-red: #ff6a52;
 }
 
-/* ---------- topo da loja: capa e cartão ---------- */
+/* ---------- topo: voltar, nome da loja em pílula, instagram ---------- */
 :root:root .storefront-shell .sf-topo {
-  position: relative;
-  padding: 0 0 4px;
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 0 4px;
+}
+:root:root .storefront-shell .sf-barra {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+}
+:root:root .storefront-shell .sf-circulo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cl-line);
+  border-radius: 50%;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+}
+:root:root .storefront-shell .sf-circulo.is-vazio {
+  border: 0;
+  background: none;
+}
+:root:root .storefront-shell .sf-circulo .icon {
+  width: 20px;
+  height: 20px;
+}
+:root:root .storefront-shell .sf-circulo:focus-visible {
+  outline: 2px solid var(--cl-yellow);
+  outline-offset: 2px;
+}
+:root:root .storefront-shell .sf-pilula {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 18px 6px 6px;
+  border-radius: 999px;
+  background: var(--cl-soft);
+  color: var(--cl-ink);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root:root .storefront-shell .sf-pilula > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:root .storefront-shell .sf-pilula img,
+:root:root .storefront-shell .sf-pilula-sigla {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cl-black);
+  color: var(--cl-yellow);
+  font-size: 12px;
+  font-weight: 600;
+  object-fit: cover;
 }
 :root:root .storefront-shell .sf-capa {
-  position: relative;
   height: 150px;
+  margin-top: 14px;
   overflow: hidden;
-  background: radial-gradient(120% 140% at 100% 0%, rgba(232, 87, 28, 0.55), transparent 55%),
-    radial-gradient(90% 120% at 0% 100%, rgba(252, 190, 20, 0.28), transparent 60%), var(--cl-black);
+  border-radius: 22px;
+  background: var(--cl-soft);
 }
 :root:root .storefront-shell .sf-capa img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-:root:root .storefront-shell .sf-voltar {
-  position: absolute;
-  z-index: 2;
-  top: max(14px, env(safe-area-inset-top));
-  left: 14px;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-  color: #1f1f1f;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-}
-:root:root .storefront-shell .sf-voltar:focus-visible {
-  outline: 2px solid var(--cl-yellow);
-  outline-offset: 2px;
-}
 :root:root .storefront-shell .sf-cartao-loja {
-  position: relative;
-  z-index: 1;
   display: grid;
-  gap: 12px;
-  width: min(1080px, calc(100% - 24px));
-  margin: -40px auto 0;
-  padding: 16px;
-  border-radius: 14px;
-  background: var(--cl-card);
-  box-shadow: var(--cl-shadow);
+  gap: 10px;
+  margin-top: 12px;
 }
-:root:root[data-theme='dark'] .storefront-shell .sf-cartao-loja {
-  border: 1px solid var(--cl-line);
-}
-:root:root .storefront-shell .sf-loja-linha {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-}
-:root:root .storefront-shell .sf-loja-logo {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  border: 1px solid var(--cl-line);
-  background: var(--cl-black);
-  color: var(--cl-yellow);
-  font-size: 17px;
-  font-weight: 600;
-  object-fit: cover;
-}
-:root:root .storefront-shell .sf-loja-nome {
-  min-width: 0;
-}
-:root:root .storefront-shell .sf-loja-nome h1 {
+:root:root .storefront-shell .sf-desc {
   margin: 0;
-  overflow: hidden;
-  color: var(--cl-ink);
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-:root:root .storefront-shell .sf-loja-nome p {
-  display: -webkit-box;
-  margin: 3px 0 0;
-  overflow: hidden;
   color: var(--cl-muted);
   font-size: 13px;
-  line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  line-height: 1.45;
+  text-align: center;
 }
-:root:root .storefront-shell .sf-cartao-loja .storefront-instagram {
-  margin: 0;
-  color: var(--cl-ink);
-  font-weight: 500;
-}
-/* Faixa com o status e os tempos de entrega e retirada. */
+/* Faixa com o status e os tempos, em linha (como no esboço: nota · tempo · taxa · Aberta). */
 :root:root .storefront-shell .sf-info {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--cl-line);
 }
 :root:root .storefront-shell .sf-info > div {
-  display: grid;
-  gap: 2px;
-  padding: 0 10px;
-  border-left: 1px solid var(--cl-line);
-}
-:root:root .storefront-shell .sf-info > div:first-child {
-  padding-left: 0;
-  border-left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--cl-soft);
 }
 :root:root .storefront-shell .sf-info dt {
   color: var(--cl-muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 :root:root .storefront-shell .sf-info dd {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin: 0;
   color: var(--cl-ink);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+:root:root .storefront-shell .sf-info-status dt {
+  display: none;
+}
 :root:root .storefront-shell .sf-info-status i {
-  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--cl-faint);
+}
+:root:root .storefront-shell .sf-info-status.is-open {
+  background: var(--cl-green-soft);
 }
 :root:root .storefront-shell .sf-info-status.is-open i {
   background: var(--cl-green);
@@ -192,12 +192,13 @@
 :root:root .storefront-shell .sf-selos {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
 :root:root .storefront-shell .sf-selos span {
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: var(--cl-soft);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--cl-yellow-soft);
   color: var(--cl-ink);
   font-size: 12.5px;
   font-weight: 500;
@@ -209,6 +210,7 @@
   margin: 0;
   color: var(--cl-muted);
   font-size: 13px;
+  text-align: center;
 }
 :root:root .storefront-shell .sf-cartao-loja .storefront-hours summary {
   color: var(--cl-ink);
@@ -216,249 +218,225 @@
   cursor: pointer;
 }
 
-/* ---------- categorias e busca ---------- */
+/* ---------- categorias: abas numa pílula, a ativa em amarelo ---------- */
 :root:root .storefront-shell .storefront-categories {
   gap: 4px;
-  margin-top: 8px;
-  padding-top: 4px;
-  padding-bottom: 0;
-  border-bottom: 1px solid var(--cl-line);
-  background: color-mix(in srgb, var(--cl-paper) 94%, transparent);
+  width: min(1180px, calc(100% - 32px));
+  margin: 16px auto 0;
+  padding: 5px;
+  border: 1px solid var(--cl-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cl-paper) 96%, transparent);
   backdrop-filter: blur(10px);
 }
 :root:root .storefront-shell .storefront-categories button {
-  padding: 12px 12px 13px;
+  padding: 10px 16px;
   border: 0;
-  border-radius: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--cl-muted);
   font-size: 14px;
   font-weight: 500;
 }
 :root:root .storefront-shell .storefront-categories button.active {
-  color: var(--cl-ink);
+  color: #17130e;
   font-weight: 600;
 }
-/* O marcador que desliza vira o traço embaixo da aba ativa. */
 :root:root .storefront-shell .storefront-category-indicator {
-  border-radius: 0;
-  background: transparent;
-  box-shadow: inset 0 -2px 0 var(--cl-ink);
+  border-radius: 999px;
+  background: var(--cl-yellow);
+  box-shadow: none;
 }
 :root:root .storefront-shell .storefront-search input {
-  border: 0;
-  border-radius: 10px;
+  border: 1px solid var(--cl-line);
+  border-radius: 999px;
   background-color: var(--cl-soft);
   color: var(--cl-ink);
-  font-size: 14px;
+  font-size: 14.5px;
 }
 
 /* ---------- avisos acima do cardápio ---------- */
 :root:root .storefront-shell .storefront-last-order,
 :root:root .storefront-shell .storefront-repeat-notice {
-  border: 1px solid var(--cl-line);
-  border-radius: 12px;
-  background: var(--cl-card);
+  border: 0;
+  border-radius: 20px;
+  background: var(--cl-soft);
   box-shadow: none;
 }
 
-/* ---------- cardápio ---------- */
+/* ---------- cardápio: cartões com foto ---------- */
 :root:root .storefront-shell .storefront-section-title,
 :root:root .storefront-shell .storefront-sections h2.storefront-section-title {
   color: var(--cl-ink);
   font-family: inherit;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-:root:root .storefront-shell .storefront-highlight {
-  padding: 0;
+:root:root .storefront-shell .storefront-products {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(1180px, calc(100% - 32px));
+  margin: 14px auto 0;
+}
+:root:root .storefront-shell .storefront-products article {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 8px 8px 10px;
   border: 0;
-  background: transparent;
-  color: var(--cl-ink);
-}
-:root:root .storefront-shell .storefront-highlight:hover {
-  transform: none;
-}
-:root:root .storefront-shell .storefront-highlight .storefront-product-visual {
-  border-radius: 10px;
-}
-:root:root .storefront-shell .storefront-highlight strong {
-  font-size: 13px;
-  font-weight: 500;
-}
-:root:root .storefront-shell .storefront-highlight small {
-  color: var(--cl-ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-:root:root .storefront-shell .storefront-product-visual {
-  border-radius: 10px;
+  border-radius: 20px;
   background: var(--cl-soft);
+  box-shadow: none;
+}
+:root:root .storefront-shell .storefront-products article:hover {
+  transform: none;
+  box-shadow: none;
+}
+:root:root .storefront-shell .storefront-products article > .storefront-product-visual {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 15px;
+  background: var(--cl-card);
 }
 :root:root .storefront-shell .storefront-product-visual span {
   color: var(--cl-muted);
   font-weight: 600;
 }
+:root:root .storefront-shell .storefront-product-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 9px 2px 0;
+}
 :root:root .storefront-shell .storefront-products article h2,
 :root:root .storefront-shell .storefront-products article h3 {
-  margin: 0 0 4px;
+  margin: 0 0 3px;
   color: var(--cl-ink);
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14.5px;
+  font-weight: 600;
   letter-spacing: 0;
 }
 :root:root .storefront-shell .storefront-product-copy small {
   color: var(--cl-muted);
+  font-size: 11.5px;
   font-weight: 500;
 }
 :root:root .storefront-shell .storefront-product-copy p {
-  margin-bottom: 8px;
+  margin: 0 0 6px;
   color: var(--cl-muted);
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.35;
 }
 :root:root .storefront-shell .storefront-product-copy strong {
+  margin-top: auto;
   color: var(--cl-ink);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-:root:root .storefront-shell .storefront-promo-tag {
+:root:root .storefront-shell .storefront-promo-original {
+  margin-left: 6px;
+  color: var(--cl-red);
+  font-size: 12px;
   font-weight: 500;
 }
-/* Botão amarelo com texto preto, sem borda: a ação do cliente. */
+:root:root .storefront-shell .storefront-promo-tag {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+/* Botão amarelo em pílula, embaixo do cartão. */
 :root:root .storefront-shell .storefront-add,
 :root:root .storefront-shell .storefront-stepper button,
 :root:root .storefront-shell .storefront-cart > footer button,
 :root:root .storefront-shell .storefront-finish button,
 :root:root .storefront-shell button.storefront-finish {
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--cl-yellow);
   color: #17130e;
   font-weight: 600;
   box-shadow: none;
 }
-:root:root .storefront-shell .storefront-add {
-  padding: 8px 14px;
-  font-size: 13px;
+:root:root .storefront-shell .storefront-products .storefront-add {
+  align-self: stretch;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+:root:root .storefront-shell .storefront-products .storefront-stepper {
+  justify-content: space-between;
+  align-self: stretch;
+  margin: 10px 0 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--cl-card);
 }
 :root:root .storefront-shell .storefront-add:disabled {
-  background: var(--cl-soft);
+  background: var(--cl-card);
   color: var(--cl-muted);
 }
 :root:root .storefront-shell .storefront-stepper b {
   font-weight: 600;
 }
-
-/* Celular: lista com divisórias, texto à esquerda e foto à direita. */
-@media (max-width: 899px) {
+:root:root .storefront-shell .storefront-highlight {
+  padding: 8px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--cl-soft);
+  color: var(--cl-ink);
+}
+:root:root .storefront-shell .storefront-highlight:hover {
+  transform: none;
+}
+:root:root .storefront-shell .storefront-highlight .storefront-product-visual {
+  border-radius: 15px;
+}
+:root:root .storefront-shell .storefront-highlight strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+:root:root .storefront-shell .storefront-highlight small {
+  color: var(--cl-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (min-width: 760px) {
   :root:root .storefront-shell .storefront-products {
-    grid-template-columns: 1fr;
-    gap: 0;
-    width: calc(100% - 32px);
-    margin-top: 16px;
-  }
-  :root:root .storefront-shell .storefront-products article {
-    grid-template-columns: minmax(0, 1fr) 92px;
-    grid-template-rows: 1fr auto;
-    align-items: start;
-    gap: 6px 14px;
-    padding: 14px 0;
-    border: 0;
-    border-bottom: 1px solid var(--cl-line);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-  :root:root .storefront-shell .storefront-products article:hover {
-    transform: none;
-    box-shadow: none;
-  }
-  :root:root .storefront-shell .storefront-products article > .storefront-product-visual {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    width: 92px;
-    align-self: start;
-  }
-  :root:root .storefront-shell .storefront-product-copy {
-    grid-column: 1;
-    grid-row: 1;
-    display: block;
-  }
-  :root:root .storefront-shell .storefront-products .storefront-add,
-  :root:root .storefront-shell .storefront-products .storefront-stepper {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: end;
-    justify-self: start;
-  }
-  :root:root .storefront-shell .storefront-section-title {
-    margin-top: 8px;
-  }
-  :root:root .storefront-shell .storefront-sections .storefront-products + .storefront-products {
-    margin-top: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
   }
 }
-/* PC: cartões com borda fina em duas colunas, capa mais alta. */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
+  :root:root .storefront-shell .storefront-products {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   :root:root .storefront-shell .sf-capa {
-    height: 210px;
-  }
-  :root:root .storefront-shell .sf-voltar {
-    top: 20px;
-    left: max(20px, calc((100% - 1080px) / 2));
-  }
-  :root:root .storefront-shell .sf-cartao-loja {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    margin-top: -56px;
-    padding: 20px 22px;
-  }
-  :root:root .storefront-shell .sf-cartao-loja > :not(.sf-loja-linha, .sf-info) {
-    grid-column: 1 / -1;
-  }
-  :root:root .storefront-shell .sf-info {
-    min-width: 360px;
-    padding-top: 0;
-    border-top: 0;
-  }
-  :root:root .storefront-shell .sf-info > div:first-child {
-    padding-left: 16px;
-    border-left: 1px solid var(--cl-line);
-  }
-  :root:root .storefront-shell .sf-loja-nome h1 {
-    font-size: 22px;
-  }
-  :root:root .storefront-shell .storefront-products article {
-    border: 1px solid var(--cl-line);
-    border-radius: 12px;
-    background: var(--cl-card);
-    box-shadow: none;
-  }
-  @media (hover: hover) {
-    :root:root .storefront-shell .storefront-products article:hover {
-      transform: none;
-      box-shadow: var(--cl-shadow);
-    }
+    height: 220px;
   }
 }
 
-/* ---------- sacola e finalização ---------- */
+/* ---------- barra da sacola: pílula preta flutuante ---------- */
 :root:root .storefront-shell .storefront-cart-bar {
-  border-radius: 12px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 12px 22px 12px 12px;
+  border-radius: 999px;
   background: var(--cl-black);
   color: #ffffff;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
 }
 :root:root[data-theme='dark'] .storefront-shell .storefront-cart-bar {
   border: 1px solid #3a332b;
 }
 :root:root .storefront-shell .storefront-cart-bar > b {
+  border-radius: 50%;
   background: var(--cl-yellow);
   color: #17130e;
-  font-weight: 600;
+  font-weight: 700;
 }
 :root:root .storefront-shell .storefront-cart-bar > span {
   font-weight: 500;
@@ -466,16 +444,27 @@
 :root:root .storefront-shell .storefront-cart-bar > strong,
 :root:root .storefront-shell .storefront-cart > footer strong {
   font-family: inherit;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- sacola ---------- */
 :root:root .storefront-shell .storefront-cart {
-  border-radius: 16px;
+  border-radius: 28px;
   background: var(--cl-paper);
   color: var(--cl-ink);
 }
 :root:root .storefront-shell .storefront-cart > header {
-  border-bottom: 1px solid var(--cl-line);
+  border-bottom: 0;
+}
+:root:root .storefront-shell .storefront-cart > header small {
+  color: var(--cl-muted);
+}
+:root:root .storefront-shell .storefront-cart > header button {
+  border: 1px solid var(--cl-line);
+  border-radius: 50%;
+  background: var(--cl-card);
+  color: var(--cl-ink);
 }
 :root:root .storefront-shell .storefront-cart > footer {
   border-top: 1px solid var(--cl-line);
@@ -488,28 +477,78 @@
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-:root:root .storefront-shell .storefront-cart-items strong,
-:root:root .storefront-shell .storefront-cart-items b {
+:root:root .storefront-shell .storefront-cart-items article {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 10px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--cl-soft);
+}
+:root:root .storefront-shell .sf-sacola-foto {
+  display: block;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--cl-card);
+}
+:root:root .storefront-shell .sf-sacola-foto .storefront-product-visual,
+:root:root .storefront-shell .sf-sacola-foto img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+:root:root .storefront-shell .storefront-cart-items strong {
+  font-weight: 600;
+}
+:root:root .storefront-shell .storefront-cart-items article > div > span {
+  font-weight: 700;
+}
+:root:root .storefront-shell .storefront-cart-items .storefront-stepper {
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--cl-card);
+}
+:root:root .storefront-shell .storefront-cart > footer button {
+  border-radius: 999px;
+}
+
+/* ---------- finalização ---------- */
+:root:root .storefront-shell .storefront-checkout > header button {
+  color: var(--cl-ink);
   font-weight: 500;
+}
+:root:root .storefront-shell .storefront-checkout > header h1,
+:root:root .storefront-shell .storefront-checkout > header h2 {
+  font-size: clamp(24px, 6vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 :root:root .storefront-shell .storefront-checkout-card,
 :root:root .storefront-shell .storefront-order-summary {
-  border: 1px solid var(--cl-line);
-  border-radius: 12px;
-  background: var(--cl-card);
+  border: 0;
+  border-radius: 22px;
+  background: var(--cl-soft);
   box-shadow: none;
 }
 :root:root .storefront-shell .storefront-checkout label,
 :root:root .storefront-shell .storefront-checkout legend {
-  font-weight: 500;
+  font-weight: 600;
 }
 :root:root .storefront-shell .storefront-checkout input,
 :root:root .storefront-shell .storefront-checkout textarea,
 :root:root .storefront-shell .storefront-checkout select {
-  border: 1px solid var(--cl-line);
-  border-radius: 10px;
-  background: var(--cl-soft);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--cl-card);
   color: var(--cl-ink);
+}
+:root:root .storefront-shell .storefront-checkout textarea {
+  border-radius: 18px;
 }
 :root:root .storefront-shell .storefront-checkout input:focus,
 :root:root .storefront-shell .storefront-checkout textarea:focus {
@@ -518,15 +557,15 @@
 }
 :root:root .storefront-shell .storefront-choice-grid button {
   border: 1px solid var(--cl-line);
-  border-radius: 10px;
+  border-radius: 18px;
   background: var(--cl-card);
   color: var(--cl-ink);
   font-weight: 500;
 }
 :root:root .storefront-shell .storefront-choice-grid button.active {
-  border-color: var(--cl-ink);
-  box-shadow: inset 0 0 0 1px var(--cl-ink);
-  background: var(--cl-card);
+  border-color: var(--cl-yellow);
+  box-shadow: inset 0 0 0 1px var(--cl-yellow);
+  background: var(--cl-yellow-soft);
   font-weight: 600;
 }
 :root:root .storefront-shell .storefront-gorjeta button {
@@ -541,17 +580,19 @@
   color: #ffffff;
 }
 :root:root .storefront-shell .storefront-campanha {
+  border-radius: 16px;
   font-weight: 600;
+}
+:root:root .storefront-shell .storefront-finish button,
+:root:root .storefront-shell button.storefront-finish {
+  min-height: 54px;
+  font-size: 16px;
 }
 
 /* ---------- escolha de adicionais (janela do produto) ---------- */
 :root:root .options-dialog {
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+  border-radius: 28px;
+  font-family: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
 }
 :root:root .options-header h2 {
   font-family: inherit;
@@ -563,7 +604,7 @@
 }
 :root:root .options-confirm {
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: #fcbe14;
   color: #17130e;
   font-weight: 600;
@@ -571,7 +612,7 @@
 
 /* ---------- acompanhamento do pedido ---------- */
 :root:root .storefront-tracking {
-  background: var(--cl-soft);
+  background: var(--cl-paper);
 }
 :root:root .storefront-tracking h1 {
   font-family: inherit;
@@ -584,24 +625,26 @@
   font-weight: 600;
 }
 :root:root .storefront-tracking > section {
-  border: 1px solid var(--cl-line);
-  border-radius: 14px;
-  background: var(--cl-card);
+  border: 0;
+  border-radius: 24px;
+  background: var(--cl-soft);
   box-shadow: none;
 }
 :root:root .storefront-tracking .sf-rede-falar,
 :root:root .storefront-tracking .sf-rede-contestar {
+  border-radius: 999px;
   font-weight: 600;
 }
 
-/* Finalização: o "Voltar ao cardápio" em texto discreto e o título sóbrio. */
-:root:root .storefront-shell .storefront-checkout > header button {
-  color: var(--cl-ink);
-  font-weight: 500;
+/* Ajustes: botão do cartão na largura toda (o storefront.css o prendia à direita no celular) e o item da sacola
+   com nome, detalhes e preço um embaixo do outro. */
+:root:root .storefront-shell .storefront-products .storefront-add,
+:root:root .storefront-shell .storefront-products .storefront-stepper {
+  width: 100%;
+  justify-self: stretch;
 }
-:root:root .storefront-shell .storefront-checkout > header h1,
-:root:root .storefront-shell .storefront-checkout > header h2 {
-  font-size: clamp(24px, 6vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+:root:root .storefront-shell .storefront-cart-items article > div:not(.storefront-stepper) {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }

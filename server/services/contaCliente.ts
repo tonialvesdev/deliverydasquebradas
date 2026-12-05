@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { deriveSecretKey } from '../auth/session';
 import { mutateCollection, readCollection } from '../database/repository';
 
@@ -79,6 +79,42 @@ export async function excluirCliente(id: string) {
   return mutateCollection<ClienteApp, boolean>(COLECAO_CLIENTES, (itens) =>
     itens.some((item) => item.id === id) ? { items: itens.filter((item) => item.id !== id), result: true } : null
   );
+}
+
+/* ---------- esqueci a senha: link de uso único por e-mail (só o hash do código fica guardado) ---------- */
+
+const COLECAO_SENHA = 'clientes-app-senha';
+const VALIDADE_DO_LINK_MS = 60 * 60 * 1000;
+const hashDoCodigo = (codigo: string) => createHash('sha256').update(codigo).digest('hex');
+type PedidoDeSenha = { id: string; clienteId: string; hash: string; venceEm: string };
+
+/** Cria o código do link (vale 1 hora; um novo anula os anteriores do mesmo cliente). */
+export async function criarCodigoDeSenha(clienteId: string, agora = new Date()) {
+  const codigo = randomBytes(32).toString('base64url');
+  const pedido: PedidoDeSenha = {
+    id: randomUUID(),
+    clienteId,
+    hash: hashDoCodigo(codigo),
+    venceEm: new Date(agora.getTime() + VALIDADE_DO_LINK_MS).toISOString()
+  };
+  await mutateCollection<PedidoDeSenha, undefined>(COLECAO_SENHA, (itens) => ({
+    items: [...itens.filter((item) => item.clienteId !== clienteId && new Date(item.venceEm) > agora), pedido],
+    result: undefined
+  }));
+  return codigo;
+}
+
+/** Usa o código (uma vez só) e devolve o id do cliente, ou null se for inválido ou vencido. */
+export async function usarCodigoDeSenha(codigo: string, agora = new Date()) {
+  const hash = hashDoCodigo(codigo);
+  const achado = await mutateCollection<PedidoDeSenha, string | null>(COLECAO_SENHA, (itens) => {
+    const pedido = itens.find((item) => item.hash === hash && new Date(item.venceEm) > agora);
+    return {
+      items: itens.filter((item) => new Date(item.venceEm) > agora && (!pedido || item.clienteId !== pedido.clienteId)),
+      result: pedido?.clienteId ?? null
+    };
+  });
+  return achado ?? null;
 }
 
 /* ---------- sessão do cliente (token assinado, diferente do token das lojas e dos entregadores) ---------- */

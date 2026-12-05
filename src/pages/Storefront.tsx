@@ -20,6 +20,7 @@ import { couponDiscount, normalizeCouponCode } from '../utils/coupons';
 import { completeAddress, useAutoCep, useDeliveryQuote, type DeliveryQuoteState } from '../hooks/useDeliveryQuote';
 import './storefront.css';
 import { ConversaDoPedido } from '../components/storefront/ConversaDoPedido';
+import '@fontsource-variable/dm-sans';
 import './cardapio-landing.css';
 import { ProductArt } from '../components/ProductArt';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -780,6 +781,21 @@ export function Storefront() {
     );
   };
 
+  // Vindo da sacola do app (?sacola=1): abre o carrinho guardado assim que a loja carrega.
+  const abrirSacola = searchParams.get('sacola') === '1';
+  useEffect(() => {
+    if (!abrirSacola || !store) return;
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('sacola');
+        return next;
+      },
+      { replace: true }
+    );
+    if (cart.length) setCartOpen(true);
+  }, [abrirSacola, store, cart.length, setSearchParams]);
+
   // Link da mensagem de carrinho abandonado (?carrinho=…): se este navegador já tem o carrinho, nada muda;
   // se não (abriu em outro aparelho), busca os itens guardados e monta o carrinho de novo.
   const resumeId = searchParams.get('carrinho');
@@ -940,11 +956,10 @@ export function Storefront() {
 
   return (
     <main className="storefront-shell">
-      <header className={`sf-topo${appearance?.cover ? ' has-cover' : ''}`}>
-        <div className="sf-capa">
-          {appearance?.cover && <img src={appearance.cover} alt="" aria-hidden="true" />}
-          {viaApp && (
-            <Link className="sf-voltar" to="/pedir" aria-label="Voltar para as lojas">
+      <header className="sf-topo">
+        <div className="sf-barra">
+          {viaApp ? (
+            <Link className="sf-circulo" to="/pedir" aria-label="Voltar para as lojas">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <path
                   d="M15 5 8 12l7 7"
@@ -956,41 +971,47 @@ export function Storefront() {
                 />
               </svg>
             </Link>
+          ) : (
+            <span className="sf-circulo is-vazio" aria-hidden="true" />
           )}
-        </div>
-        <div className="sf-cartao-loja">
-          <div className="sf-loja-linha">
+          <h1 className="sf-pilula">
             {store.business.logo ? (
-              <img className="sf-loja-logo" src={store.business.logo} alt={`Logo de ${store.business.name}`} />
+              <img src={store.business.logo} alt="" />
             ) : (
-              <span className="sf-loja-logo" aria-hidden="true">
+              <span className="sf-pilula-sigla" aria-hidden="true">
                 {storeInitials(store.business.name)}
               </span>
             )}
-            <div className="sf-loja-nome">
-              <h1>{store.business.name}</h1>
-              <p>
-                {[
-                  appearance?.tagline || store.business.description,
-                  [store.business.city, store.business.state].filter(Boolean).join('/')
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            </div>
-            {appearance?.instagram && (
-              <a
-                className="storefront-instagram"
-                href={instagramUrl(appearance.instagram)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Instagram de ${store.business.name} (@${appearance.instagram})`}
-              >
-                <Icon name="instagram" />
-                <span>@{appearance.instagram}</span>
-              </a>
-            )}
+            <span>{store.business.name}</span>
+          </h1>
+          {appearance?.instagram ? (
+            <a
+              className="sf-circulo"
+              href={instagramUrl(appearance.instagram)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Instagram de ${store.business.name} (@${appearance.instagram})`}
+            >
+              <Icon name="instagram" />
+            </a>
+          ) : (
+            <span className="sf-circulo is-vazio" aria-hidden="true" />
+          )}
+        </div>
+        {appearance?.cover && (
+          <div className="sf-capa">
+            <img src={appearance.cover} alt="" aria-hidden="true" />
           </div>
+        )}
+        <div className="sf-cartao-loja">
+          <p className="sf-desc">
+            {[
+              appearance?.tagline || store.business.description,
+              [store.business.city, store.business.state].filter(Boolean).join('/')
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
           <dl className="sf-info">
             <div className={`sf-info-status${store.settings.acceptingOrders ? ' is-open' : ''}`}>
               <dt>Agora</dt>
@@ -1842,8 +1863,8 @@ export function Storefront() {
           >
             <header>
               <div>
-                <small>Seu pedido</small>
-                <h2>Carrinho</h2>
+                <small>{store.business.name}</small>
+                <h2>Sua sacola</h2>
               </div>
               <button type="button" onClick={() => setCartOpen(false)} aria-label="Fechar">
                 ×
@@ -1852,6 +1873,9 @@ export function Storefront() {
             <div className="storefront-cart-items">
               {cartItems.map((item) => (
                 <article key={item.key}>
+                  <span className="sf-sacola-foto" aria-hidden="true">
+                    <ProductVisual product={item.product} />
+                  </span>
                   <div>
                     <strong>{item.name}</strong>
                     {itemDetails(item) && <small className="storefront-item-details">{itemDetails(item)}</small>}

@@ -29,7 +29,27 @@ const NAV = {
   prato: 'M4 13h16M6 13a6 6 0 0 1 12 0M12 5v2M4 17h16',
   baixo: 'm6 9 6 6 6-6',
   moto: 'M6 14a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 14a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 17h6l3-6h-4l-2-4H9M14 7h3',
-  relogio: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8v4l3 2'
+  relogio: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8v4l3 2',
+  sacola: 'M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0',
+  usuario: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20a7.5 7.5 0 0 1 15 0',
+  dados: 'M4 6h16v12H4zM8 10h4M8 14h8M15 10h1',
+  ajuda: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.7-.8 1.2v.4M12 17h.01',
+  sair: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10',
+  fechar: 'M6 6l12 12M18 6 6 18',
+  mais: 'M12 5h.01M12 12h.01M12 19h.01',
+  casa: 'M4 11 12 4l8 7M6 10v10h12V10M10 20v-5h4v5',
+  trabalho: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
+  historico: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4M12 8v4l3 2',
+  gps: 'M12 2v3M12 19v3M2 12h3M19 12h3M12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+  esquerda: 'M15 5 8 12l7 7',
+  direita: 'm9 5 7 7-7 7',
+  mais_um: 'M12 5v14M5 12h14',
+  lixo: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  filtro: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4',
+  cadeado: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  tema: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18',
+  email: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  celular: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2'
 } as const;
 
 export type IconeNav = keyof typeof NAV;
@@ -57,4 +77,6 @@ export const IconeCategoria = ({ id, tamanho }: { id: MarketplaceCategoryId; tam
   <Svg d={CATEGORIA[id]} tamanho={tamanho} />
 );
 
-export const Icone = ({ nome, tamanho }: { nome: IconeNav; tamanho?: number }) => <Svg d={NAV[nome]} tamanho={tamanho} />;
+export const Icone = ({ nome, tamanho }: { nome: IconeNav; tamanho?: number }) => (
+  <Svg d={NAV[nome]} tamanho={tamanho} />
+);

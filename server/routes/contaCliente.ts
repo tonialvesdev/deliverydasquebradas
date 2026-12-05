@@ -4,9 +4,13 @@ import { telefoneValido } from '../../src/utils/redeEntregadores';
 import { AttemptLimiter, minutesText } from '../auth/attempts';
 import { googleClientId, verificarTokenGoogle } from '../auth/google';
 import { hashPassword, verifyPassword } from '../auth/password';
+import { publicOrigin } from '../auth/passwordReset';
+import { emailConfigured, passwordResetEmail, sendEmail } from '../services/email';
 import {
   clienteDaSessao,
   clientePorEmail,
+  criarCodigoDeSenha,
+  usarCodigoDeSenha,
   clientePorId,
   clientePublico,
   criarCliente,
@@ -27,6 +31,8 @@ const SENHA_MINIMA = 8;
 const porIp = new AttemptLimiter(30, 15 * 60_000);
 const entrarPorEmail = new AttemptLimiter(8, 15 * 60_000);
 const cadastroPorIp = new AttemptLimiter(10, 60 * 60_000);
+const esqueciPorIp = new AttemptLimiter(5, 15 * 60_000);
+const esqueciPorEmail = new AttemptLimiter(3, 60 * 60_000);
 const muitas = (ms: number) => ({ message: `Muitas tentativas. Aguarde ${minutesText(ms)} e tente de novo.` });
 
 const texto = (valor: unknown, max = 120) => (typeof valor === 'string' ? valor.trim().slice(0, max) : '');
@@ -137,6 +143,57 @@ router.post(
     });
     if ('erro' in criado) return res.status(409).json({ message: criado.erro });
     res.status(201).json(resposta(criado));
+  })
+);
+
+/**
+ * Esqueci a senha: manda por e-mail um link (vale 1 hora) para criar uma senha nova. A resposta é a mesma com ou
+ * sem conta, para ninguém descobrir quem tem cadastro. Sem e-mail ligado no servidor, avisa para falar com o atendimento.
+ */
+router.post(
+  '/senha/esqueci',
+  wrap(async (req, res) => {
+    if (!emailConfigured())
+      return res.status(503).json({
+        message: 'A troca de senha por e-mail ainda não está disponível. Fale com o atendimento para trocar a senha.'
+      });
+    const ip = req.ip ?? '';
+    const email = texto(req.body?.email, 160).toLowerCase();
+    const bloqueado = Math.max(esqueciPorIp.blockedFor(ip), esqueciPorEmail.blockedFor(email));
+    if (bloqueado) return res.status(429).json(muitas(bloqueado));
+    if (!emailValido(email)) return res.status(400).json({ message: 'Informe um e-mail válido.' });
+    esqueciPorIp.record(ip);
+    esqueciPorEmail.record(email);
+    const cliente = await clientePorEmail(email);
+    if (cliente) {
+      const codigo = await criarCodigoDeSenha(cliente.id);
+      const link = `${publicOrigin(req)}/pedir?senha=${encodeURIComponent(codigo)}`;
+      await sendEmail({ to: cliente.email, ...passwordResetEmail(cliente.nome, link) }).catch((error) =>
+        console.warn('[deliverydq] e-mail de senha do cliente não enviado:', (error as Error).message)
+      );
+    }
+    res.json({ message: 'Se houver uma conta com este e-mail, enviamos o link para criar uma senha nova.' });
+  })
+);
+
+/** Senha nova pelo link do e-mail: troca a senha e já entra. */
+router.post(
+  '/senha/nova',
+  wrap(async (req, res) => {
+    const ip = req.ip ?? '';
+    const bloqueado = porIp.blockedFor(ip);
+    if (bloqueado) return res.status(429).json(muitas(bloqueado));
+    const senha = typeof req.body?.senha === 'string' ? req.body.senha : '';
+    if (senha.length < SENHA_MINIMA)
+      return res.status(400).json({ message: `A senha precisa ter pelo menos ${SENHA_MINIMA} caracteres.` });
+    const clienteId = await usarCodigoDeSenha(texto(req.body?.codigo, 200));
+    if (!clienteId) {
+      porIp.record(ip);
+      return res.status(400).json({ message: 'Este link é inválido ou já venceu. Peça um link novo.' });
+    }
+    const mudado = await mudarCliente(clienteId, (atual) => ({ ...atual, senha: hashPassword(senha) }));
+    if (!mudado || 'erro' in mudado) return res.status(404).json({ message: 'Conta não encontrada.' });
+    res.json(resposta(mudado));
   })
 );
 

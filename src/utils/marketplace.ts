@@ -293,6 +293,10 @@ export interface SavedAddress {
   cep: string;
   street: string;
   number: string;
+  /** Apto, bloco, casa dos fundos… */
+  complement?: string;
+  /** Casa, Trabalho ou outro (aparece na lista de endereços). */
+  apelido?: 'casa' | 'trabalho' | 'outro';
   neighborhood: string;
   city: string;
   state: string;
@@ -311,6 +315,7 @@ export interface SavedOrder {
 
 const KEYS = {
   address: 'deliverydq_app_endereco',
+  addresses: 'deliverydq_app_enderecos',
   favorites: 'deliverydq_app_favoritos',
   orders: 'deliverydq_app_pedidos'
 };
@@ -343,6 +348,73 @@ function write(key: string, value: unknown, storage = store()) {
 
 export const savedAddress = (storage?: Storage) => read<SavedAddress | null>(KEYS.address, null, storage);
 export const saveAddress = (address: SavedAddress | null, storage?: Storage) => write(KEYS.address, address, storage);
+
+/** Mesmo endereço (rua, número, complemento e CEP; sem rua, o ponto do GPS). */
+export function addressId(address: SavedAddress) {
+  const texto = [address.cep, address.street, address.number, address.complement ?? '']
+    .join('|')
+    .toLocaleLowerCase('pt-BR')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return address.street ? texto : `gps|${address.latitude?.toFixed(4) ?? ''}|${address.longitude?.toFixed(4) ?? ''}`;
+}
+
+/** Endereços já usados neste aparelho (o atual primeiro), até 8. */
+export function savedAddresses(storage?: Storage): SavedAddress[] {
+  const lista = read<SavedAddress[]>(KEYS.addresses, [], storage);
+  if (Array.isArray(lista) && lista.length) return lista;
+  const atual = savedAddress(storage);
+  return atual ? [atual] : [];
+}
+
+/** Escolhe o endereço de entrega e o põe no topo da lista. */
+export function rememberAddress(address: SavedAddress, storage?: Storage) {
+  const id = addressId(address);
+  const lista = [address, ...savedAddresses(storage).filter((item) => addressId(item) !== id)].slice(0, 8);
+  write(KEYS.addresses, lista, storage);
+  saveAddress(address, storage);
+  return lista;
+}
+
+/** Tira um endereço da lista (se era o atual, o próximo vira o atual). */
+export function forgetAddress(address: SavedAddress, storage?: Storage) {
+  const id = addressId(address);
+  const lista = savedAddresses(storage).filter((item) => addressId(item) !== id);
+  write(KEYS.addresses, lista, storage);
+  const atual = savedAddress(storage);
+  if (atual && addressId(atual) === id) saveAddress(lista[0] ?? null, storage);
+  return lista;
+}
+
+/** Linha de baixo do endereço: complemento, bairro, cidade e UF. */
+export function addressDetail(address: SavedAddress) {
+  const cidade = [address.city, address.state].filter(Boolean).join(' - ');
+  return [address.complement, address.neighborhood, cidade].filter(Boolean).join(', ');
+}
+
+/** Sacolas abertas nas lojas (o cardápio guarda uma por loja): slug e quantidade de itens. */
+export function openCarts(storage?: Pick<globalThis.Storage, 'getItem' | 'key' | 'length'>) {
+  const sacolas: { slug: string; items: number }[] = [];
+  const prefixo = 'deliverydq:public-cart:';
+  try {
+    storage ??= typeof localStorage === 'undefined' ? undefined : localStorage;
+    if (!storage) return sacolas;
+    for (let i = 0; i < storage.length; i++) {
+      const chave = storage.key(i);
+      if (!chave?.startsWith(prefixo)) continue;
+      const linhas = JSON.parse(storage.getItem(chave) || '[]') as unknown;
+      const items = Array.isArray(linhas)
+        ? linhas.reduce((soma: number, linha) => soma + (Number((linha as { quantity?: unknown })?.quantity) || 0), 0)
+        : linhas && typeof linhas === 'object'
+          ? Object.values(linhas as Record<string, unknown>).reduce((soma: number, q) => soma + (Number(q) || 0), 0)
+          : 0;
+      if (items > 0) sacolas.push({ slug: chave.slice(prefixo.length), items });
+    }
+  } catch {
+    /* armazenamento bloqueado: sem sacolas */
+  }
+  return sacolas;
+}
 
 export const favoriteSlugs = (storage?: Storage) => read<string[]>(KEYS.favorites, [], storage);
 export function toggleFavorite(slug: string, storage?: Storage) {

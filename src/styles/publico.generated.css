@@ -3631,9 +3631,6 @@ svg.icon {
 :root[data-theme="dark"] .storefront-push button{border:1px solid #3f3f3f;background:#1b1b1b;color:#dadada}
 :root[data-theme="dark"] .storefront-push button.is-link{border:0;background:transparent;color:#b3b3b3}
 :root[data-theme="dark"] .storefront-push small{color:#b3b3b3}
-:root[data-theme="dark"] .storefront-instagram{border:1px solid color-mix(in srgb, currentColor 30%, transparent);background:color-mix(in srgb, currentColor 8%, transparent);color:inherit}
-:root[data-theme="dark"] .storefront-instagram:hover{background:color-mix(in srgb, currentColor 16%, transparent)}
-:root[data-theme="dark"] .storefront-instagram:focus-visible{outline:2px solid currentColor}
 :root[data-theme="dark"] .storefront-codigo-entrega{background:#1d1808;color:#e6e3df}
 :root[data-theme="dark"] .storefront-codigo-entrega small{color:#b3b3b3}
 :root[data-theme="dark"] .sf-rede-falar,:root[data-theme="dark"] .sf-rede-contestar{border:0;background:#17130e;color:#ffffff}

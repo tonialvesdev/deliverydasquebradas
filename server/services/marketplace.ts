@@ -93,6 +93,7 @@ async function storeBase(business: Business, saved: StorefrontSettings | undefin
     : categoryFromSegment(business.segment);
   const logo = settings.appearance?.logo;
   const cover = settings.appearance?.cover;
+  const fotoDoCardapio = catalog.find((product) => product.available && !product.soldOut && product.image);
   return {
     businessId: business.id,
     delivers,
@@ -106,6 +107,10 @@ async function storeBase(business: Business, saved: StorefrontSettings | undefin
       description: (business.description ?? '').slice(0, 160),
       ...(logo ? { logo: publicImageUrl(slug, 'logo', 'loja', logo) } : {}),
       ...(cover ? { cover: publicImageUrl(slug, 'capa', 'loja', cover) } : {}),
+      // Sem capa, a foto do primeiro prato com foto: o cartão grande do app nunca fica vazio.
+      ...(!cover && fotoDoCardapio
+        ? { cover: publicImageUrl(slug, 'produto', fotoDoCardapio.id, fotoDoCardapio.image!) }
+        : {}),
       city: business.city,
       ...(delivery?.address?.neighborhood ? { neighborhood: delivery.address.neighborhood } : {}),
       open: settings.acceptingOrders,
